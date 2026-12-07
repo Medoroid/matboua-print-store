@@ -25,6 +25,7 @@ type CartContextValue = {
   remove: (itemId: string) => Promise<void>;
   refresh: () => Promise<void>;
   reset: () => Promise<void>;
+  expire: () => Promise<void>;
   notice: string | null;
   dismissNotice: () => void;
 };
@@ -109,11 +110,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       try {
         setCart(await updateCartItem(cart.id, itemId, qty));
       } catch (cause) {
+        if (cause instanceof ApiError && cause.status === 404) {
+          await bootstrap();
+          return;
+        }
         setError(errorMessage(cause));
         throw cause;
       }
     },
-    [cart],
+    [cart, bootstrap],
   );
 
   const remove = useCallback(
@@ -122,12 +127,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       try {
         setCart(await deleteCartItem(cart.id, itemId));
       } catch (cause) {
+        if (cause instanceof ApiError && cause.status === 404) {
+          await bootstrap();
+          return;
+        }
         setError(errorMessage(cause));
         throw cause;
       }
     },
-    [cart],
+    [cart, bootstrap],
   );
+
+  const expire = useCallback(async () => {
+    // Server no longer has this cart: drop the client copy before any total or
+    // confirm button can be shown for it.
+    localStorage.removeItem(CART_KEY);
+    setCart(null);
+    setNotice("السلة السابقة انتهت قبل إتمام الطلب، فبدأنا سلة جديدة. أضف المنتجات تاني.");
+    try {
+      const next = await createCart();
+      localStorage.setItem(CART_KEY, next.id);
+      setCart(next);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    }
+  }, []);
 
   const refresh = useCallback(async () => {
     await bootstrap();
@@ -151,7 +175,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ cart, loading, error, count, subtotal, add, updateQty, remove, refresh, reset, notice, dismissNotice: () => setNotice(null) }}
+      value={{ cart, loading, error, count, subtotal, add, updateQty, remove, refresh, reset, expire, notice, dismissNotice: () => setNotice(null) }}
     >
       {children}
     </CartContext.Provider>

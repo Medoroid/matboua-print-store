@@ -56,7 +56,7 @@ export function CartView({
   shippingError: string | null;
   brand: Brand | null;
 }) {
-  const { cart, loading, error: cartError, updateQty, remove, reset, refresh, notice, dismissNotice } = useCart();
+  const { cart, loading, error: cartError, updateQty, remove, reset, refresh, expire, notice } = useCart();
   const [governorate, setGovernorate] = useState(shipping?.governorates[0]?.code || "");
   const [coupon, setCoupon] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -74,7 +74,10 @@ export function CartView({
   const cartVersion = cart?.items.map((item) => `${item.id}:${item.qty}`).join("|") || "";
 
   useEffect(() => {
-    if (!cartKey) return;
+    if (!cartKey || !cartVersion) {
+      setQuote(null);
+      return;
+    }
     let active = true;
     void (async () => {
       setQuoteLoading(true);
@@ -85,6 +88,14 @@ export function CartView({
       } catch (cause) {
         if (!active) return;
         setQuote(null);
+        // The server cart is gone (ephemeral store or an expired cart). Drop the
+        // stale client copy before showing anything else: a total and an active
+        // confirm button for a cart the server does not have is misleading.
+        if (cause instanceof ApiError && cause.status === 404) {
+          setQuoteError(null);
+          void expire();
+          return;
+        }
         setQuoteError(errorMessage(cause));
       } finally {
         if (active) setQuoteLoading(false);
@@ -93,7 +104,7 @@ export function CartView({
     return () => {
       active = false;
     };
-  }, [cartKey, cartVersion, governorate, coupon]);
+  }, [cartKey, cartVersion, governorate, coupon, expire]);
 
   const updateField = (key: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -155,20 +166,32 @@ export function CartView({
   }
 
   if (cart.items.length === 0) {
+    if (notice) {
+      return (
+        <div className="container-page py-24">
+          <div className="empty-state">
+            <span className="stamp text-pink-deep border-pink-deep mb-6">
+              <AlertTriangle size={14} /> انتهت السلة السابقة
+            </span>
+            <h1 className="font-display text-2xl font-extrabold text-ink mb-3">
+              انتهت السلة السابقة
+            </h1>
+            <p className="text-muted mb-6 max-w-lg mx-auto">{notice}</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={() => void refresh()} className="btn btn-gold">
+                إعادة المحاولة
+              </button>
+              <Link href="/products" className="btn btn-outline">
+                ابدأ سلة جديدة
+                <ArrowLeft size={17} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="container-page py-28">
-        {notice ? (
-          <div className="relative">
-            <ApiNotice message={notice} />
-            <button
-              type="button"
-              onClick={dismissNotice}
-              className="text-xs font-bold text-muted underline underline-offset-2 mb-4"
-            >
-              إخفاء
-            </button>
-          </div>
-        ) : null}
         {shippingError ? <ApiNotice message={shippingError} /> : null}
         <EmptyState
           title="سلتك فاضية"
@@ -337,7 +360,9 @@ export function CartView({
 
           <div className="flex justify-between text-lg font-extrabold font-display mb-5">
             <span>الإجمالي</span>
-            <span className="tabular">{formatPrice(quote?.total ?? cart.subtotal, cart.currency)}</span>
+            <span className="tabular">
+              {quote ? formatPrice(quote.total, cart.currency) : quoteError ? "—" : formatPrice(cart.subtotal, cart.currency)}
+            </span>
           </div>
 
           {shipping?.freeFrom ? (
@@ -537,7 +562,7 @@ export function CartView({
 
             <button
               type="submit"
-              disabled={submitting || !governorate || !quote}
+              disabled={submitting || !governorate || !quote || Boolean(quoteError)}
               className="btn btn-violet btn-block"
             >
               {submitting ? (
