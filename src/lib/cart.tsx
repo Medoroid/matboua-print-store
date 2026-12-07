@@ -25,6 +25,8 @@ type CartContextValue = {
   remove: (itemId: string) => Promise<void>;
   refresh: () => Promise<void>;
   reset: () => Promise<void>;
+  notice: string | null;
+  dismissNotice: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -33,6 +35,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const started = useRef(false);
 
   const bootstrap = useCallback(async (): Promise<Cart | null> => {
@@ -44,9 +47,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existing) {
         try {
           next = await getCart(existing);
-        } catch {
+        } catch (cause) {
           localStorage.removeItem(CART_KEY);
           next = await createCart();
+          if (cause instanceof ApiError && cause.status === 404) {
+            setNotice("السلة السابقة انتهت قبل إتمام الطلب، فبدأنا سلة جديدة. أضف المنتجات تاني.");
+          }
         }
       } else {
         next = await createCart();
@@ -79,6 +85,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const next = await addCartItem(current.id, { productSlug, qty, selection });
         setCart(next);
         setError(null);
+        setNotice(null);
       } catch (cause) {
         // Serverless cold starts can drop an empty cart between page load and
         // add-to-cart. Recreate the cart and retry once instead of stranding
@@ -90,6 +97,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const next = await addCartItem(fresh.id, { productSlug, qty, selection });
         setCart(next);
         setError(null);
+        setNotice(null);
       }
     },
     [ensureCart, error],
@@ -128,6 +136,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const reset = useCallback(async () => {
     localStorage.removeItem(CART_KEY);
     setCart(null);
+    setNotice(null);
     try {
       const next = await createCart();
       localStorage.setItem(CART_KEY, next.id);
@@ -142,7 +151,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ cart, loading, error, count, subtotal, add, updateQty, remove, refresh, reset }}
+      value={{ cart, loading, error, count, subtotal, add, updateQty, remove, refresh, reset, notice, dismissNotice: () => setNotice(null) }}
     >
       {children}
     </CartContext.Provider>

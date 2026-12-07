@@ -56,7 +56,7 @@ export function CartView({
   shippingError: string | null;
   brand: Brand | null;
 }) {
-  const { cart, loading, error: cartError, updateQty, remove, reset, refresh } = useCart();
+  const { cart, loading, error: cartError, updateQty, remove, reset, refresh, notice, dismissNotice } = useCart();
   const [governorate, setGovernorate] = useState(shipping?.governorates[0]?.code || "");
   const [coupon, setCoupon] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -157,6 +157,18 @@ export function CartView({
   if (cart.items.length === 0) {
     return (
       <div className="container-page py-28">
+        {notice ? (
+          <div className="relative">
+            <ApiNotice message={notice} />
+            <button
+              type="button"
+              onClick={dismissNotice}
+              className="text-xs font-bold text-muted underline underline-offset-2 mb-4"
+            >
+              إخفاء
+            </button>
+          </div>
+        ) : null}
         {shippingError ? <ApiNotice message={shippingError} /> : null}
         <EmptyState
           title="سلتك فاضية"
@@ -202,7 +214,7 @@ export function CartView({
     }
   }
 
-  const notices = [cartError, shippingError, quoteError].filter(Boolean);
+  const notices = [notice, cartError, shippingError, quoteError].filter(Boolean);
 
   return (
     <div className="container-page py-14">
