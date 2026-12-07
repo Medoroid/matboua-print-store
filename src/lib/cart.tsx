@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   addCartItem,
+  ApiError,
   createCart,
   deleteCartItem,
   errorMessage,
@@ -74,9 +75,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     async (productSlug: string, qty: number, selection: CartSelection) => {
       const current = await ensureCart();
       if (!current) throw new Error(error || "تعذّر تجهيز السلة، حاول تحديث الصفحة.");
-      const next = await addCartItem(current.id, { productSlug, qty, selection });
-      setCart(next);
-      setError(null);
+      try {
+        const next = await addCartItem(current.id, { productSlug, qty, selection });
+        setCart(next);
+        setError(null);
+      } catch (cause) {
+        // Serverless cold starts can drop an empty cart between page load and
+        // add-to-cart. Recreate the cart and retry once instead of stranding
+        // the shopper with "السلة مش موجودة".
+        if (!(cause instanceof ApiError) || cause.status !== 404) throw cause;
+        localStorage.removeItem(CART_KEY);
+        const fresh = await createCart();
+        localStorage.setItem(CART_KEY, fresh.id);
+        const next = await addCartItem(fresh.id, { productSlug, qty, selection });
+        setCart(next);
+        setError(null);
+      }
     },
     [ensureCart, error],
   );
