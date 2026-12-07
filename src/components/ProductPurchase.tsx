@@ -139,7 +139,7 @@ export function ProductPurchase({ product, brand }: { product: Product; brand: B
           </div>
         </div>
 
-        <div className="py-2">
+        <div className="py-2" id="buy-options">
           <p className="text-pink-deep font-bold text-sm font-display mb-3">
             {product.category.nameAr} · {product.madeToOrder ? "طباعة حسب الطلب" : "جاهز في الورشة"}
           </p>
@@ -295,6 +295,26 @@ export function ProductPurchase({ product, brand }: { product: Product; brand: B
             {product.stock !== null ? <p className="flex items-center gap-3"><Package size={18} className="text-pink-deep" /> الكمية المتاحة: {product.stock}</p> : null}
           </div>
         </div>
+      </div>
+
+      <div className="buy-bar lg:hidden">
+        <span className="buy-price">{formatPrice(estimated, product.currency)}</span>
+        <button
+          type="button"
+          className="btn btn-gold"
+          disabled={pending || !product.inStock}
+          aria-busy={pending}
+          onClick={() => {
+            if (canAdd) {
+              onAdd();
+              return;
+            }
+            document.getElementById("buy-options")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+        >
+          <ShoppingBag size={17} />
+          {pending ? "جارٍ الإضافة…" : added ? "تمت الإضافة ✓" : "أضف للسلة"}
+        </button>
       </div>
     </>
   );

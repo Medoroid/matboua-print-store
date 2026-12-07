@@ -22,9 +22,9 @@ export function Footer({ brand, categories }: { brand: Brand | null; categories:
                 <Image
                   src={assetUrl(brand.logo)}
                   alt={name}
-                  width={52}
-                  height={52}
-                  className="rounded-full border border-gold/40 bg-paper-2"
+                  width={66}
+                  height={44}
+                  className="h-11 w-auto object-contain"
                 />
               ) : (
                 <span className="w-[52px] h-[52px] grid place-items-center rounded-full border border-gold/40 bg-paper-2 text-violet">
@@ -33,7 +33,7 @@ export function Footer({ brand, categories }: { brand: Brand | null; categories:
               )}
               <div>
                 <span className="font-display text-xl font-extrabold block">{name}</span>
-                <span className="text-[10px] text-paper/50 tracking-[0.18em]">
+                <span className="text-[10px] text-paper/50 tracking-[0.18em] font-latin">
                   {latinName}
                 </span>
               </div>

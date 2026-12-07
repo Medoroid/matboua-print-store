@@ -68,7 +68,7 @@ export function Header({ brand, categories }: { brand: Brand | null; categories:
         <Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${displayName} — الرئيسية`}>
           <span className="logo-badge">
             {brand?.logo ? (
-              <Image src={assetUrl(brand.logo)} alt={`شعار ${displayName}`} width={46} height={46} priority />
+              <Image src={assetUrl(brand.logo)} alt={`شعار ${displayName}`} width={66} height={44} priority />
             ) : (
               <Sparkles size={22} className="text-violet" aria-hidden="true" />
             )}

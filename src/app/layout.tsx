@@ -1,5 +1,6 @@
-﻿import type { Metadata } from "next";
-import { Changa, IBM_Plex_Sans_Arabic } from "next/font/google";
+﻿import type { CSSProperties } from "react";
+import type { Metadata } from "next";
+import { Amiri, Fraunces, Tajawal } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/SiteChrome";
 import { CartProvider } from "@/lib/cart";
@@ -9,17 +10,23 @@ import { SITE, SITE_METADATA } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
-const changa = Changa({
-  variable: "--font-changa",
-  subsets: ["arabic"],
-  weight: ["600", "700", "800"],
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
-const plex = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex",
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500", "700", "800"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -48,9 +55,22 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     getCategories().catch(() => []),
   ]);
 
+  const colors = brand?.colors || {};
+  const brandStyle = {
+    ...(colors.ink ? { "--ink": colors.ink } : {}),
+    ...(colors.night ? { "--night": colors.night } : {}),
+    ...(colors.violet ? { "--violet": colors.violet } : {}),
+    ...(colors.violetDeep ? { "--violet-deep": colors.violetDeep } : {}),
+    ...(colors.gold ? { "--gold": colors.gold } : {}),
+    ...(colors.amber ? { "--gold-soft": colors.amber } : {}),
+    ...(colors.blush ? { "--pink": colors.blush } : {}),
+    ...(colors.lavender ? { "--lavender": colors.lavender } : {}),
+    ...(colors.paper ? { "--paper": colors.paper } : {}),
+  } as CSSProperties;
+
   return (
-    <html lang="ar" dir="rtl">
-      <body className={`${changa.variable} ${plex.variable} antialiased`}>
+    <html lang="ar" dir="rtl" style={brandStyle}>
+      <body className={`${tajawal.variable} ${amiri.variable} ${fraunces.variable} antialiased`}>
         <a href="#main" className="skip-link">
           تجاوز إلى المحتوى
         </a>
