@@ -1,72 +1,142 @@
 ﻿"use client";
-import { createContext, useContext, useEffect, useState } from "react";
-import type { Product } from "./data";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  addCartItem,
+  createCart,
+  deleteCartItem,
+  errorMessage,
+  getCart,
+  updateCartItem,
+  type Cart,
+  type CartSelection,
+} from "./api";
 
-export type CartItem = {
-  product: Product;
-  qty: number;
-  options: Record<string, string>;
-  note?: string;
-};
+const CART_KEY = "galaxy-store-cart";
 
-type CartCtx = {
-  items: CartItem[];
-  add: (item: CartItem) => void;
-  remove: (id: string, options: Record<string, string>) => void;
-  updateQty: (id: string, options: Record<string, string>, qty: number) => void;
-  clear: () => void;
+type CartContextValue = {
+  cart: Cart | null;
+  loading: boolean;
+  error: string | null;
   count: number;
-  total: number;
+  subtotal: number;
+  add: (productSlug: string, qty: number, selection: CartSelection) => Promise<void>;
+  updateQty: (itemId: string, qty: number) => Promise<void>;
+  remove: (itemId: string) => Promise<void>;
+  refresh: () => Promise<void>;
+  reset: () => Promise<void>;
 };
 
-const Ctx = createContext<CartCtx | null>(null);
-const key = (id: string, options: Record<string, string>) =>
-  id + "::" + JSON.stringify(options);
+const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
 
-  useEffect(() => {
+  const bootstrap = useCallback(async (): Promise<Cart | null> => {
+    setLoading(true);
+    setError(null);
     try {
-      const raw = localStorage.getItem("matboua-cart");
-      if (raw) setItems(JSON.parse(raw));
-    } catch {}
-    setHydrated(true);
-  }, []);
-  useEffect(() => {
-    if (hydrated) localStorage.setItem("matboua-cart", JSON.stringify(items));
-  }, [items, hydrated]);
-
-  const add = (item: CartItem) => {
-    setItems((prev) => {
-      const k = key(item.product.id, item.options);
-      const i = prev.findIndex((p) => key(p.product.id, p.options) === k);
-      if (i >= 0) {
-        const next = [...prev];
-        next[i] = { ...next[i], qty: next[i].qty + item.qty };
-        return next;
+      const existing = localStorage.getItem(CART_KEY);
+      let next: Cart;
+      if (existing) {
+        try {
+          next = await getCart(existing);
+        } catch {
+          localStorage.removeItem(CART_KEY);
+          next = await createCart();
+        }
+      } else {
+        next = await createCart();
       }
-      return [...prev, item];
-    });
-  };
-  const remove = (id: string, options: Record<string, string>) =>
-    setItems((prev) => prev.filter((p) => key(p.product.id, p.options) !== key(id, options)));
-  const updateQty = (id: string, options: Record<string, string>, qty: number) =>
-    setItems((prev) =>
-      prev
-        .map((p) => (key(p.product.id, p.options) === key(id, options) ? { ...p, qty } : p))
-        .filter((p) => p.qty > 0)
-    );
-  const clear = () => setItems([]);
-  const count = items.reduce((s, i) => s + i.qty, 0);
-  const total = items.reduce((s, i) => s + i.qty * i.product.price, 0);
+      localStorage.setItem(CART_KEY, next.id);
+      setCart(next);
+      return next;
+    } catch (cause) {
+      const message = errorMessage(cause);
+      setError(message);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  return <Ctx.Provider value={{ items, add, remove, updateQty, clear, count, total }}>{children}</Ctx.Provider>;
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void bootstrap();
+  }, [bootstrap]);
+
+  const ensureCart = useCallback(async () => cart || (await bootstrap()), [cart, bootstrap]);
+
+  const add = useCallback(
+    async (productSlug: string, qty: number, selection: CartSelection) => {
+      const current = await ensureCart();
+      if (!current) throw new Error(error || "تعذّر تجهيز السلة، حاول تحديث الصفحة.");
+      const next = await addCartItem(current.id, { productSlug, qty, selection });
+      setCart(next);
+      setError(null);
+    },
+    [ensureCart, error],
+  );
+
+  const updateQty = useCallback(
+    async (itemId: string, qty: number) => {
+      if (!cart) return;
+      try {
+        setCart(await updateCartItem(cart.id, itemId, qty));
+      } catch (cause) {
+        setError(errorMessage(cause));
+        throw cause;
+      }
+    },
+    [cart],
+  );
+
+  const remove = useCallback(
+    async (itemId: string) => {
+      if (!cart) return;
+      try {
+        setCart(await deleteCartItem(cart.id, itemId));
+      } catch (cause) {
+        setError(errorMessage(cause));
+        throw cause;
+      }
+    },
+    [cart],
+  );
+
+  const refresh = useCallback(async () => {
+    await bootstrap();
+  }, [bootstrap]);
+
+  const reset = useCallback(async () => {
+    localStorage.removeItem(CART_KEY);
+    setCart(null);
+    try {
+      const next = await createCart();
+      localStorage.setItem(CART_KEY, next.id);
+      setCart(next);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    }
+  }, []);
+
+  const count = cart?.items.reduce((sum, item) => sum + (item.available ? item.qty : 0), 0) || 0;
+  const subtotal = cart?.subtotal || 0;
+
+  return (
+    <CartContext.Provider
+      value={{ cart, loading, error, count, subtotal, add, updateQty, remove, refresh, reset }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {
-  const v = useContext(Ctx);
-  if (!v) throw new Error("useCart outside provider");
-  return v;
+  const value = useContext(CartContext);
+  if (!value) throw new Error("useCart must be used inside CartProvider");
+  return value;
 }

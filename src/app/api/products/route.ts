@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
-import { products, categories } from "@/lib/data";
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://galaxy-store-api.vercel.app").replace(/\/$/, "");
+
+/** Kept as a thin proxy so no page reads the old static catalog. */
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const category = searchParams.get("category");
-  const id = searchParams.get("id");
-
-  if (id) {
-    const p = products.find((x) => x.id === id || x.slug === id);
-    if (!p) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json(p);
+  const { search } = new URL(request.url);
+  try {
+    const response = await fetch(`${API_BASE}/api/products${search ? `?${search}` : ""}`, {
+      cache: "no-store",
+    });
+    const payload = await response.json().catch(() => null);
+    return NextResponse.json(payload, { status: response.status });
+  } catch {
+    return NextResponse.json({ error: "products unavailable" }, { status: 502 });
   }
-  const list = category ? products.filter((p) => p.category === category) : products;
-  return NextResponse.json({ products: list, categories });
 }

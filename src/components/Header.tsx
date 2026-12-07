@@ -1,77 +1,144 @@
 ﻿"use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ShoppingBag, Menu, X, Search } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import { assetUrl, formatPrice, type Brand, type Category } from "@/lib/api";
+import { SITE } from "@/lib/brand";
+import { SearchPanel } from "./SearchPanel";
 
-const links = [
-  { href: "/category/gifts-decor", label: "هدايا وديكور" },
-  { href: "/category/print-on-demand", label: "اطبع حسب طلبك" },
-  { href: "/category/planners", label: "الأجندات" },
-  { href: "/gift-boxes", label: "صناديق الهدايا" },
-  { href: "/gallery", label: "أعمالنا" },
-];
-
-export function Header() {
+export function Header({ brand, categories }: { brand: Brand | null; categories: Category[] }) {
   const { count } = useCart();
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const freeFrom = brand?.freeShippingFrom || 1500;
+  const displayName = brand?.nameAr || brand?.name || SITE.fallbackName;
+  const latinName = brand?.name || SITE.latin;
+
+  const navLinks = [
+    ...categories.slice(0, 3).map((category) => ({
+      href: `/category/${category.slug}`,
+      label: category.nameAr,
+    })),
+    { href: "/gallery", label: "أعمالنا" },
+    { href: "/custom-print", label: "صمّم منتجك" },
+  ];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const node = menuRef.current;
+    const focusable = node?.querySelectorAll<HTMLElement>("a, button");
+    focusable?.[0]?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    searchButtonRef.current?.focus();
+  };
+
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur border-b border-line">
-      <div className="bg-ink text-paper text-center text-xs sm:text-sm py-2 px-4 font-medium tracking-wide">
-        طباعة حسب الطلب — شحن لكل المحافظات — تغليف هدايا مجاني على الطلبات فوق 500 ج.م
-      </div>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex items-center justify-between h-20 gap-4">
-          <button className="lg:hidden p-2 -mr-2" onClick={() => setOpen(!open)} aria-label="القائمة">
-            {open ? <X size={26} /> : <Menu size={26} />}
+    <header className="site-header">
+      <p className="announce">
+        طباعة حسب الطلب — شحن لكل المحافظات — <b>شحن مجاني من {formatPrice(freeFrom, brand?.currencyLabel || SITE.currencyLabel)}</b>
+      </p>
+      <div className="container-page header-in">
+        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${displayName} — الرئيسية`}>
+          <span className="logo-badge">
+            <Image src={assetUrl(brand?.logo)} alt={`شعار ${displayName}`} width={46} height={46} priority />
+          </span>
+          <span>
+            <span className="brand-name font-display">{displayName}</span>
+            <span className="brand-sub">{latinName}</span>
+          </span>
+        </Link>
+
+        <nav className="nav-links" aria-label="التنقل الرئيسي">
+          {navLinks.map((link) => {
+            const active = link.href !== "/custom-print" && pathname.startsWith(link.href);
+            return (
+              <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined}>
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1">
+          <button
+            ref={searchButtonRef}
+            className="icon-btn"
+            onClick={() => setSearchOpen((value) => !value)}
+            aria-label="بحث"
+            aria-expanded={searchOpen}
+          >
+            <Search size={21} />
           </button>
-
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <Image src="/logo.jpeg" alt="مطبوعة" width={56} height={56} className="rounded-full object-cover border-2 border-gold/60" priority />
-            <div className="leading-none">
-              <span className="font-display text-2xl sm:text-3xl font-extrabold text-ink block">مطبوعة</span>
-              <span className="text-[11px] text-muted tracking-[0.18em] hidden sm:block mt-1">PRINT & GIFT STUDIO</span>
-            </div>
+          <Link href="/cart" className="icon-btn" aria-label={`السلة${count > 0 ? ` — ${count} منتج` : ""}`}>
+            <ShoppingBag size={22} />
+            {count > 0 ? <span className="cart-count">{count}</span> : null}
           </Link>
+          <button
+            className="icon-btn lg:hidden"
+            onClick={() => setMenuOpen((value) => !value)}
+            aria-label="القائمة"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </div>
 
-          <nav className="hidden lg:flex items-center gap-7">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className="text-[15px] font-semibold text-ink/80 hover:text-magenta transition-colors relative group">
-                {l.label}
-                <span className="absolute -bottom-1 right-0 w-0 h-[2px] bg-magenta transition-all group-hover:w-full" />
+      {searchOpen ? <SearchPanel categories={categories} onClose={closeSearch} /> : null}
+
+      {menuOpen ? (
+        <div ref={menuRef} className="lg:hidden border-t border-line bg-paper px-4 py-5">
+          <nav aria-label="قائمة الموبايل" className="grid gap-1">
+            {categories.map((category) => (
+              <Link
+                key={category.slug}
+                href={`/category/${category.slug}`}
+                onClick={() => setMenuOpen(false)}
+                className="min-h-[44px] flex items-center px-2 text-[16px] font-semibold text-ink hover:text-violet"
+              >
+                {category.nameAr}
               </Link>
             ))}
+            <Link
+              href="/gallery"
+              onClick={() => setMenuOpen(false)}
+              className="min-h-[44px] flex items-center px-2 text-[16px] font-semibold text-ink hover:text-violet"
+            >
+              أعمالنا
+            </Link>
           </nav>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/category/print-on-demand" className="p-2 hover:text-magenta transition-colors" aria-label="بحث">
-              <Search size={22} />
-            </Link>
-            <Link href="/cart" className="relative p-2 hover:text-magenta transition-colors" aria-label="السلة">
-              <ShoppingBag size={24} />
-              {count > 0 && (
-                <span className="absolute -top-0 -left-0 bg-magenta text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                  {count}
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {open && (
-        <div className="lg:hidden border-t border-line bg-paper px-4 py-5 space-y-4">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block text-lg font-semibold text-ink hover:text-magenta">
-              {l.label}
-            </Link>
-          ))}
-          <Link href="/custom-print" onClick={() => setOpen(false)} className="btn-primary w-full justify-center mt-4">
-            صمّم منتجك الآن
+          <Link href="/custom-print" onClick={() => setMenuOpen(false)} className="btn btn-violet btn-block mt-4">
+            صمّم منتجك
           </Link>
         </div>
-      )}
+      ) : null}
     </header>
   );
 }

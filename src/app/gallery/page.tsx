@@ -1,25 +1,33 @@
-import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { PaletteArt } from "@/components/Visuals";
+import { ApiNotice, EmptyState } from "@/components/States";
+import { errorMessage, getGallery, type GalleryWork } from "@/lib/api";
 
-const images = [
-  { src: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=1200&auto=format&fit=crop", alt: "تابلوهات فنية مطبوعة", span: "md:col-span-2 md:row-span-2" },
-  { src: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?q=80&w=1200&auto=format&fit=crop", alt: "مج مطبوع بتصميم مخصص", span: "" },
-  { src: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200&auto=format&fit=crop", alt: "تيشيرت بطباعة خاصة", span: "" },
-  { src: "https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=1200&auto=format&fit=crop", alt: "أجندة مصممة بعناية", span: "" },
-  { src: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1200&auto=format&fit=crop", alt: "صندوق هدية منسق", span: "" },
-  { src: "https://images.unsplash.com/photo-1616628188859-7a11abb6fcc9?q=80&w=1200&auto=format&fit=crop", alt: "منتجات مطبوعة متنوعة", span: "md:col-span-2" },
-  { src: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=1200&auto=format&fit=crop", alt: "لوحة كانفس", span: "" },
-  { src: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=1200&auto=format&fit=crop", alt: "هودي مطبوع", span: "" },
-  { src: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?q=80&w=1200&auto=format&fit=crop", alt: "أجندة وكراسة", span: "" },
-];
+export const dynamic = "force-dynamic";
 
-export const metadata = { title: "معرض أعمالنا | مطبوعة" };
+export const metadata = { title: "معرض أعمالنا" };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const result = await getGallery().then(
+    (works) => ({ works, error: null as string | null }),
+    (error: unknown) => ({ works: [] as GalleryWork[], error: errorMessage(error) }),
+  );
+
+  if (result.error) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-28">
+        <ApiNotice message={result.error} />
+        <EmptyState title="المعرض غير متاح حاليًا" description="تعذّر تحميل أعمال المعرض من الـ API." />
+      </div>
+    );
+  }
+
+  const works = result.works;
   return (
     <div>
       <section className="bg-ink text-paper py-20 sm:py-28 grain relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20" style={{backgroundImage: "radial-gradient(circle at 70% 40%, #d9468a 0%, transparent 35%)"}} />
+        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 70% 40%, var(--pink) 0%, transparent 35%)" }} />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 relative">
           <p className="text-gold font-display font-bold text-sm tracking-widest mb-3">معرض الأعمال</p>
           <h1 className="font-display text-5xl sm:text-6xl font-extrabold mb-5">شغل بيتكلم <span className="text-gold">عن نفسه</span></h1>
@@ -30,21 +38,31 @@ export default function GalleryPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[280px] sm:auto-rows-[320px]">
-          {images.map((img, i) => (
-            <figure key={i} className={"group relative overflow-hidden bg-paper-warm " + img.span}>
-              <Image src={img.src} alt={img.alt} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-5 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                <span className="text-paper font-display font-bold">{img.alt}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        {works.length ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[280px] sm:auto-rows-[320px]">
+            {works.map((work, i) => (
+              <figure
+                key={work.id}
+                className={`group relative overflow-hidden bg-paper-2 ${
+                  i === 0 ? "sm:col-span-2 sm:row-span-2" : work.featured ? "md:col-span-1" : ""
+                }`}
+              >
+                <PaletteArt palette={work.palette} categorySlug={work.categorySlug} title={work.titleAr} />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-5">
+                  <span className="text-paper font-display font-bold block">{work.titleAr}</span>
+                  <span className="text-paper/65 text-sm block mt-1 leading-relaxed">{work.captionAr}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <EmptyState title="لا توجد أعمال حاليًا" description="المعرض بيفضل فاضي لحد ما تُضاف أعمال جديدة من الإدارة." />
+        )}
 
-        <div className="mt-16 bg-paper-warm border border-line p-10 sm:p-14 text-center">
+        <div className="mt-16 bg-paper-2 border border-line p-10 sm:p-14 text-center">
           <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink mb-4">عايز منتج زي دول؟</h2>
           <p className="text-muted mb-8 max-w-lg mx-auto leading-relaxed">ابعتلنا فكرتك وهنحوّلها لمنتج مطبوع بجودة تفرحك.</p>
-          <Link href="/custom-print" className="btn-primary inline-flex">ابدأ طلبك الآن</Link>
+          <Link href="/custom-print" className="btn-primary inline-flex">ابدأ طلبك الآن <ArrowLeft size={18} /></Link>
         </div>
       </div>
     </div>

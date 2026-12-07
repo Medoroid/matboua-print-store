@@ -1,103 +1,108 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
-import { getProductsByCategory, formatPrice } from "@/lib/data";
+import { ArrowLeft, Package, Sparkles } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductVisual } from "@/components/Visuals";
+import { ApiNotice, EmptyState } from "@/components/States";
+import { errorMessage, getBrand, getCategories, getProducts } from "@/lib/api";
 
-const boxes = [
-  {
-    name: "صندوق الاحتفال",
-    price: 650,
-    image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1200&auto=format&fit=crop",
-    items: ["مج مطبوع بتصميمك", "ميدالية محفورة", "كارت معايدة", "تغليف فاخر بشرائط"],
-    for: "أعياد ميلاد وذكريات",
-  },
-  {
-    name: "صندوق المكتب",
-    price: 780,
-    image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?q=80&w=1200&auto=format&fit=crop",
-    items: ["أجندة مخصصة بالاسم", "مج حراري", "باك ستيكرز", "قلم + كارت"],
-    for: "هدايا شركات وزملاء",
-  },
-  {
-    name: "صندوق الذكرى",
-    price: 920,
-    image: "https://images.unsplash.com/photo-1607344645866-009c320b63e0?q=80&w=1200&auto=format&fit=crop",
-    items: ["تابلوه كانفس A4", "مجين بصورة مشتركة", "ميدالية تاريخ مميز", "بوكس خشبي"],
-    for: "خطوبة وزواج وذكرى",
-  },
-];
+export const dynamic = "force-dynamic";
 
-export default function GiftBoxesPage() {
-  const products = getProductsByCategory("gift-boxes");
+export const metadata = { title: "صناديق الهدايا" };
+
+export default async function GiftBoxesPage() {
+  const [brandResult, categoryResult, productResult] = await Promise.allSettled([
+    getBrand(),
+    getCategories(),
+    getProducts({ category: "gift-boxes", pageSize: 50 }),
+  ]);
+
+  const brand = brandResult.status === "fulfilled" ? brandResult.value : null;
+  const category = categoryResult.status === "fulfilled"
+    ? categoryResult.value.find((item) => item.slug === "gift-boxes")
+    : undefined;
+  const products = productResult.status === "fulfilled" ? productResult.value.products : [];
+  const errors = [brandResult, categoryResult, productResult]
+    .filter((result) => result.status === "rejected")
+    .map((result) => errorMessage((result as PromiseRejectedResult).reason));
+
   return (
     <div>
+      {errors.length ? <div className="mx-auto max-w-7xl px-4 pt-6"><ApiNotice message={errors.join(" · ")} /></div> : null}
       <section className="relative bg-ink text-paper overflow-hidden min-h-[44vh] flex items-end grain">
-        <Image src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?q=80&w=1600&auto=format&fit=crop" alt="صناديق هدايا" fill className="object-cover opacity-30" priority />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
+        <ProductVisual mark="box" accent="gold" label={category?.nameAr} brand={brand} />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 relative w-full">
           <p className="text-gold font-display font-bold text-sm tracking-widest mb-3">جاهزة للإهداء</p>
           <h1 className="font-display text-5xl sm:text-6xl font-extrabold mb-4">صناديق الهدايا</h1>
-          <p className="text-paper/75 text-lg max-w-xl leading-relaxed">منسّقة بعناية، مطبوعة بطابعك، ومغلّفة جاهزة تفرّح اللي بتحبه.</p>
+          <p className="text-paper/75 text-lg max-w-xl leading-relaxed">
+            {category?.blurbAr || "منسّقة بعناية، مطبوعة بطابعك، ومغلّفة جاهزة تفرّح اللي بتحبه."}
+          </p>
         </div>
       </section>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16">
-        <div className="grid md:grid-cols-3 gap-8">
-          {boxes.map((box) => (
-            <div key={box.name} className="group border border-line bg-white hover:shadow-xl transition-shadow duration-300">
-              <div className="relative aspect-[4/5] overflow-hidden bg-paper-warm">
-                <Image src={box.image} alt={box.name} fill className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width:768px) 100vw, 33vw" />
-                <div className="absolute top-4 right-4 bg-paper text-ink text-xs font-bold px-3 py-1.5 font-display">{box.for}</div>
-              </div>
-              <div className="p-7">
-                <div className="flex items-baseline justify-between gap-4 mb-4">
-                  <h2 className="font-display text-2xl font-extrabold text-ink">{box.name}</h2>
-                  <span className="font-bold text-magenta text-lg">{formatPrice(box.price)}</span>
-                </div>
-                <ul className="space-y-2.5 mb-7">
-                  {box.items.map((it) => (
-                    <li key={it} className="flex items-start gap-3 text-[15px] text-muted">
-                      <Check size={16} className="text-magenta mt-0.5 shrink-0" />
-                      <span>{it}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link href={`/custom-print?box=${encodeURIComponent(box.name)}`} className="btn-primary w-full justify-center">
-                  اطلب الصندوق <ArrowLeft size={18} />
-                </Link>
-              </div>
+        {products.length ? (
+          <>
+            <div className="flex items-center justify-between flex-wrap gap-4 mb-10">
+              <p className="text-muted">كل الصناديق المتاحة: <span className="font-bold text-ink">{products.length}</span></p>
+              <Link href="/custom-print" className="btn-outline">نَسّق صندوق خاص <ArrowLeft size={18} /></Link>
             </div>
-          ))}
-        </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {products.map((product) => (
+                <div key={product.id} className="border border-line bg-white hover:shadow-xl transition-shadow duration-300">
+                  <div className="relative aspect-[4/5] bg-paper-2 overflow-hidden">
+                    <ProductVisual mark={product.visual?.mark} accent={product.visual?.accent} label={product.nameAr} brand={brand} />
+                    {product.badge ? <span className="absolute top-4 right-4 bg-paper text-ink text-xs font-bold px-3 py-1.5 font-display z-10">{product.badge}</span> : null}
+                  </div>
+                  <div className="p-7">
+                    <h2 className="font-display text-2xl font-extrabold text-ink mb-2">{product.nameAr}</h2>
+                    <p className="text-muted text-sm leading-relaxed mb-5 min-h-[44px]">{product.summaryAr}</p>
+                    {product.specs.contentsAr ? (
+                      <div className="bg-paper-2 border border-line p-4 mb-6">
+                        <p className="text-xs font-bold text-pink-deep mb-2">محتوى الصندوق</p>
+                        <p className="text-sm text-muted leading-relaxed">{product.specs.contentsAr}</p>
+                      </div>
+                    ) : null}
+                    <Link href={`/product/${product.slug}`} className="btn-primary w-full justify-center">
+                      عرض الصندوق <ArrowLeft size={18} />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <EmptyState title="لا توجد صناديق حاليًا" description="بيانات الصناديق بتيجي من الـ API. حاول تحديث الصفحة." />
+        )}
 
-        <div className="mt-16 bg-paper-warm border border-line p-8 sm:p-12 grid lg:grid-cols-2 gap-8 items-center">
+        <div className="mt-16 bg-paper-2 border border-line p-8 sm:p-12 grid lg:grid-cols-2 gap-8 items-center">
           <div>
             <p className="section-label mb-4">صندوق على مزاجك</p>
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink mb-4">عايز تنسّق صندوق مختلف؟</h2>
-            <p className="text-muted leading-relaxed mb-6">اختار المنتجات اللي تحبها واحنا ننسقها في بوكس واحد بتغليف فاخر وكارت باسمك.</p>
+            <p className="text-muted leading-relaxed mb-6">
+              {category?.printGuideAr || "اختار المنتجات اللي تحبها واحنا ننسقها في بوكس واحد بتغليف فاخر وكارت باسمك."}
+            </p>
             <Link href="/custom-print" className="btn-outline">نسّق صندوقك الخاص</Link>
           </div>
-          <div className="relative aspect-[16/10] overflow-hidden">
-            <Image src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1200&auto=format&fit=crop" alt="تغليف هدايا" fill className="object-cover" sizes="(max-width:1024px) 100vw, 50vw" />
+          <div className="relative aspect-[16/10]">
+            <ProductVisual mark="spark" accent="blush" label="CUSTOM GIFT BOX" brand={brand} />
           </div>
         </div>
 
-        {products.length > 0 && (
+        {productResult.status === "fulfilled" && productResult.value.products.length ? (
           <div className="mt-16">
-            <h2 className="font-display text-2xl font-extrabold text-ink mb-8">منتجات ممكن تضيفها للصندوق</h2>
+            <div className="flex items-center gap-3 mb-8">
+              <Package className="text-pink-deep" size={22} />
+              <h2 className="font-display text-2xl font-extrabold text-ink">منتجات تقدر تضيفها</h2>
+              <Sparkles className="text-gold" size={18} />
+            </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-              {products.map((p) => (
-                <Link key={p.id} href={`/product/${p.slug}`} className="group block">
-                  <div className="relative aspect-square bg-paper-warm overflow-hidden mb-3">
-                    <Image src={p.image} alt={p.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="25vw" />
-                  </div>
-                  <p className="font-display font-bold text-ink group-hover:text-magenta transition-colors">{p.name}</p>
-                  <p className="text-sm text-muted">{formatPrice(p.price)}</p>
-                </Link>
+              {productResult.value.products.slice(0, 4).map((product) => (
+                <ProductCard key={product.id} product={product} brand={brand} />
               ))}
             </div>
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

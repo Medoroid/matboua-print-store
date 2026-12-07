@@ -1,0 +1,50 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import { Search } from "lucide-react";
+import { errorMessage, trackOrder, type Brand, type Order } from "@/lib/api";
+import { OrderDetails } from "./OrderDetails";
+import { ApiNotice } from "./States";
+
+export function TrackOrderForm({ brand }: { brand: Brand | null }) {
+  const [number, setNumber] = useState("");
+  const [phone, setPhone] = useState("");
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    setOrder(null);
+    try {
+      setOrder(await trackOrder(number.trim(), phone.trim()));
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div>
+      <form onSubmit={submit} className="bg-paper-2 border border-line p-6 sm:p-8 grid sm:grid-cols-[1fr_1fr_auto] gap-4 items-end mb-8">
+        <div>
+          <label className="block text-xs font-bold text-muted mb-2">رقم الطلب</label>
+          <input required className="field" dir="ltr" placeholder="GS-1001" value={number} onChange={(event) => setNumber(event.target.value)} />
+        </div>
+        <div>
+          <label className="block text-xs font-bold text-muted mb-2">رقم الموبايل</label>
+          <input required className="field" dir="ltr" pattern="01[0125][0-9]{8}" title="رقم موبايل مصري صحيح" placeholder="01xxxxxxxxx" value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </div>
+        <button type="submit" disabled={loading} className="btn-primary justify-center disabled:opacity-60">
+          <Search size={18} />
+          {loading ? "جارٍ البحث..." : "تتبّع"}
+        </button>
+      </form>
+
+      {error ? <ApiNotice message={error} /> : null}
+      {order ? <OrderDetails order={order} brand={brand} /> : null}
+    </div>
+  );
+}
