@@ -1283,6 +1283,7 @@ h1, h2 { line-height: 1.18; }
 
 /* mobile purchase bar — product page */
 .font-latin { font-family: var(--font-fraunces), var(--font-tajawal), serif; }
+.marquee .sep { color: var(--pink-deep); opacity: 0.45; }
 .buy-bar {
   position: fixed;
   inset-inline: 0;
