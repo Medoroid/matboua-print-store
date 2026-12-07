@@ -10,6 +10,8 @@ import {
   Clock,
 } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { ApiNotice } from "@/components/States";
+import { RetryButton } from "@/components/RetryButton";
 import { CategoryVisual, PaletteArt, ProductVisual } from "@/components/Visuals";
 import { getBrand, getCategories, getGallery, getProducts, formatPrice } from "@/lib/api";
 import { SITE } from "@/lib/brand";
@@ -24,12 +26,23 @@ const marquee = [
 ];
 
 export default async function Home() {
-  const [brand, categories, featured, gallery] = await Promise.all([
-    getBrand().catch(() => null),
-    getCategories().catch(() => []),
-    getProducts({ pageSize: 4 }).catch(() => ({ products: [], page: 1, pageSize: 4, total: 0 })),
-    getGallery().catch(() => []),
+  const [brandResult, categoriesResult, featuredResult, galleryResult] = await Promise.allSettled([
+    getBrand(),
+    getCategories(),
+    getProducts({ pageSize: 4 }),
+    getGallery(),
   ]);
+
+  const brand = brandResult.status === "fulfilled" ? brandResult.value : null;
+  const categories = categoriesResult.status === "fulfilled" ? categoriesResult.value : [];
+  const featured =
+    featuredResult.status === "fulfilled"
+      ? featuredResult.value
+      : { products: [], page: 1, pageSize: 4, total: 0 };
+  const gallery = galleryResult.status === "fulfilled" ? galleryResult.value : [];
+  const apiDown = [brandResult, categoriesResult, featuredResult, galleryResult].some(
+    (result) => result.status === "rejected",
+  );
 
   const products = featured.products;
   const catalogTotal = featured.total;
@@ -40,6 +53,14 @@ export default async function Home() {
 
   return (
     <div>
+      {apiDown ? (
+        <div className="container-page pt-4">
+          <ApiNotice message="تعذّر تحميل بعض بيانات المتجر من الخدمة. المعروض ناقص مؤقتًا ويمكنك إعادة المحاولة." />
+          <div className="mt-3">
+            <RetryButton />
+          </div>
+        </div>
+      ) : null}
       {/* HERO */}
       <section className="hero">
         <div className="container-page hero-grid">
@@ -226,7 +247,7 @@ export default async function Home() {
               <span className="block accent">يحكي عنك.</span>
             </h2>
             <p>
-              صناديق منسقة بعناية — كل صندوق فيه منتجات مطبوعة بتصميمك، متغلفة وجاهزة تفرح اللي بتحبه.
+              صناديق منسقة بعناية — كل صندوق فيه منتجات بتصميمك، متغلفة وجاهزة تفرح اللي بتحبه.
             </p>
             <Link href="/gift-boxes" className="btn btn-gold">
               اختار صندوقك <ArrowLeft size={17} />

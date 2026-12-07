@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryVisual } from "@/components/Visuals";
 import { ApiNotice, EmptyState } from "@/components/States";
+import { RetryButton } from "@/components/RetryButton";
 import { errorMessage, getBrand, getCategories, getProducts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +31,26 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     .map((result) => errorMessage((result as PromiseRejectedResult).reason));
 
   if (!category) {
+    if (categoryResult.status === "rejected") {
+      return (
+        <div className="mx-auto max-w-7xl px-4 py-28">
+          <div className="empty-state max-w-xl mx-auto">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink mb-3">
+              تعذّر تحميل القسم
+            </h1>
+            <p className="text-muted leading-relaxed mb-8">
+              خدمة المتجر مش متاحة دلوقتي، ومش معنى كده إن القسم مش موجود. جرّب تاني بعد لحظات.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <RetryButton />
+              <Link href="/products" className="btn btn-outline">كل المنتجات</Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-7xl px-4 py-28">
-        {errors.length ? <ApiNotice message={errors.join(" · ")} /> : null}
         <EmptyState
           title="القسم غير موجود"
           description="ممكن القسم اتوقف أو الرابط غلط. تصفح الأقسام المتاحة."
@@ -45,7 +63,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      {errors.length ? <div className="mx-auto max-w-7xl px-4 pt-6"><ApiNotice message={errors.join(" · ")} /></div> : null}
+      {errors.length ? <div className="mx-auto max-w-7xl px-4 pt-6"><ApiNotice message={errors.join("، ")} /></div> : null}
       <section className="relative bg-ink text-paper overflow-hidden min-h-[44vh] flex items-end">
         <CategoryVisual category={category} brand={brand} />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/20" />

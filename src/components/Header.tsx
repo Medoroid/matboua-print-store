@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingBag, Menu, X, Search } from "lucide-react";
+import { ShoppingBag, Menu, X, Search, Sparkles } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { assetUrl, formatPrice, type Brand, type Category } from "@/lib/api";
 import { SITE } from "@/lib/brand";
@@ -67,7 +67,11 @@ export function Header({ brand, categories }: { brand: Brand | null; categories:
       <div className="container-page header-in">
         <Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${displayName} — الرئيسية`}>
           <span className="logo-badge">
-            <Image src={assetUrl(brand?.logo)} alt={`شعار ${displayName}`} width={46} height={46} priority />
+            {brand?.logo ? (
+              <Image src={assetUrl(brand.logo)} alt={`شعار ${displayName}`} width={46} height={46} priority />
+            ) : (
+              <Sparkles size={22} className="text-violet" aria-hidden="true" />
+            )}
           </span>
           <span>
             <span className="brand-name font-display">{displayName}</span>

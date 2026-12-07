@@ -1,8 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { Changa, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteChrome } from "@/components/SiteChrome";
 import { CartProvider } from "@/lib/cart";
 import { ToastProvider } from "@/components/Toast";
 import { getBrand, getCategories } from "@/lib/api";
@@ -57,9 +56,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         <CartProvider>
           <ToastProvider>
-            <Header brand={brand} categories={categories} />
-            <main id="main">{children}</main>
-            <Footer brand={brand} categories={categories} />
+            <SiteChrome brand={brand} categories={categories}>
+              {children}
+            </SiteChrome>
           </ToastProvider>
         </CartProvider>
       </body>

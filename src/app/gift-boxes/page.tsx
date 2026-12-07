@@ -35,7 +35,7 @@ export default async function GiftBoxesPage() {
           <p className="text-gold font-display font-bold text-sm tracking-widest mb-3">جاهزة للإهداء</p>
           <h1 className="font-display text-5xl sm:text-6xl font-extrabold mb-4">صناديق الهدايا</h1>
           <p className="text-paper/75 text-lg max-w-xl leading-relaxed">
-            {category?.blurbAr || "منسّقة بعناية، مطبوعة بطابعك، ومغلّفة جاهزة تفرّح اللي بتحبه."}
+            {category?.blurbAr || "منسّقة بعناية، بطابعك، ومغلّفة جاهزة تفرّح اللي بتحبه."}
           </p>
         </div>
       </section>

@@ -108,7 +108,7 @@ export function ProductView({
   const canType = options.printMode === "text" || options.printMode === "either";
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-10 sm:py-14 pb-28 lg:pb-14">
       <nav className="text-[13px] text-muted mb-8 flex items-center gap-2 flex-wrap" aria-label="مسار التنقل">
         <Link href="/" className="hover:text-violet">
           الرئيسية
@@ -122,7 +122,7 @@ export function ProductView({
       </nav>
 
       <div className="grid lg:grid-cols-2 gap-12">
-        <div>
+        <div className="order-2 lg:order-1">
           <div className="relative aspect-[4/5] bg-paper-2 overflow-hidden">
             <ProductVisual mark={product.visual.mark} accent={product.visual.accent} brand={brand} label={product.nameEn} />
             {product.badge ? <span className="badge">{product.badge}</span> : null}
@@ -132,7 +132,7 @@ export function ProductView({
           </p>
         </div>
 
-        <div>
+        <div className="order-1 lg:order-2">
           <p className="text-[13px] font-semibold text-pink-deep mb-2">{product.category.nameAr}</p>
           <h1 className="font-display text-3xl sm:text-4xl text-ink mb-3">{product.nameAr}</h1>
           <p className="text-lg text-muted leading-relaxed mb-5">{product.summaryAr}</p>
@@ -319,6 +319,25 @@ export function ProductView({
         <Link href="/products" className="link-arrow">
           تصفّح كل المنتجات <ArrowLeft size={16} />
         </Link>
+      </div>
+
+      <div
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur px-4 py-3 flex items-center gap-3"
+        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
+      >
+        <div className="shrink-0">
+          <span className="block text-[11px] text-muted">الإجمالي</span>
+          <b className="font-display text-lg tabular">{formatPrice(unitPrice, product.currency)}</b>
+        </div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={state === "adding" || !product.inStock}
+          aria-busy={state === "adding"}
+          className="btn btn-violet flex-1"
+        >
+          {state === "adding" ? "بنضيف…" : state === "added" ? "تمت الإضافة ✓" : "أضف للسلة"}
+        </button>
       </div>
     </div>
   );

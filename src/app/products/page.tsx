@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { ApiNotice, EmptyState } from "@/components/States";
+import { RetryButton } from "@/components/RetryButton";
 import { errorMessage, getBrand, getCategories, getProducts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function ProductsPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-14">
-      {errors.length ? <ApiNotice message={errors.join(" · ")} /> : null}
+      {errors.length ? <ApiNotice message={errors.join("، ")} /> : null}
       <p className="section-label mb-4">الكتالوج</p>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
         <div>
@@ -65,10 +66,18 @@ export default async function ProductsPage({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
           {products.map((product) => <ProductCard key={product.id} product={product} brand={brand} />)}
         </div>
+      ) : productResult.status === "rejected" ? (
+        <div className="empty-state">
+          <h2 className="font-display text-2xl font-extrabold text-ink mb-2">تعذّر تحميل المنتجات</h2>
+          <p className="text-muted mb-6 max-w-md mx-auto">
+            خدمة المتجر مش متاحة دلوقتي. جرّب تاني بعد لحظات.
+          </p>
+          <RetryButton />
+        </div>
       ) : (
         <EmptyState
           title="مفيش نتايج"
-          description={query.q ? `لا توجد منتجات تطابق "${query.q}".` : "المنتجات بتيجي من الـ API، حاول Again لاحقًا."}
+          description={query.q ? `لا توجد منتجات تطابق "${query.q}".` : "مفيش منتجات متاحة في الكتالوج دلوقتي. جرّب تاني لاحقًا."}
           href="/products"
           label="عرض الكل"
         />

@@ -30,12 +30,12 @@ export function TrackOrderForm({ brand }: { brand: Brand | null }) {
     <div>
       <form onSubmit={submit} className="bg-paper-2 border border-line p-6 sm:p-8 grid sm:grid-cols-[1fr_1fr_auto] gap-4 items-end mb-8">
         <div>
-          <label className="block text-xs font-bold text-muted mb-2">رقم الطلب</label>
-          <input required className="field" dir="ltr" placeholder="GS-1001" value={number} onChange={(event) => setNumber(event.target.value)} />
+          <label htmlFor="track-number" className="block text-xs font-bold text-muted mb-2">رقم الطلب</label>
+          <input id="track-number" required className="field" dir="ltr" placeholder="GS-1001" value={number} onChange={(event) => setNumber(event.target.value)} />
         </div>
         <div>
-          <label className="block text-xs font-bold text-muted mb-2">رقم الموبايل</label>
-          <input required className="field" dir="ltr" pattern="01[0125][0-9]{8}" title="رقم موبايل مصري صحيح" placeholder="01xxxxxxxxx" value={phone} onChange={(event) => setPhone(event.target.value)} />
+          <label htmlFor="track-phone" className="block text-xs font-bold text-muted mb-2">رقم الموبايل</label>
+          <input id="track-phone" required className="field" dir="ltr" pattern="01[0125][0-9]{8}" title="رقم موبايل مصري صحيح" placeholder="01xxxxxxxxx" value={phone} onChange={(event) => setPhone(event.target.value)} />
         </div>
         <button type="submit" disabled={loading} className="btn-primary justify-center disabled:opacity-60">
           <Search size={18} />

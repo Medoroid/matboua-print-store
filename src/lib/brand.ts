@@ -1,6 +1,6 @@
 /**
  * Non-brand UI defaults. The displayed store name, latin name and logo always
- * come from GET /api/brand; this file only keeps copy that is not a brand name.
+ * come from GET /api/brand; these values are only used when that request fails.
  */
 export const SITE = {
   fallbackName: "المتجر",
@@ -13,5 +13,5 @@ export const SITE = {
 export const SITE_METADATA = {
   tagline: "هدايا ومنتجات طباعة حسب الطلب",
   description:
-    "أجندات، تابلوهات، مجات وتيشيرتات مطبوعة حسب الطلب. صمّم منتجك أو اختار من الجاهز، ومعاينة قبل الطباعة.",
+    "أجندات، تابلوهات، مجات وتيشيرتات تُطبع حسب الطلب. صمّم منتجك أو اختار من الجاهز، ومعاينة قبل الطباعة.",
 } as const;

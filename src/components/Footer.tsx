@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpLeft, Clock, Phone, Truck } from "lucide-react";
+import { ArrowUpLeft, Clock, Phone, Sparkles, Truck } from "lucide-react";
 import { assetUrl, formatPrice, type Brand, type Category } from "@/lib/api";
 import { SITE } from "@/lib/brand";
 
@@ -13,18 +13,24 @@ export function Footer({ brand, categories }: { brand: Brand | null; categories:
   }));
 
   return (
-    <footer className="bg-ink text-paper mt-24 grain relative overflow-hidden">
+    <footer className="footer bg-ink text-paper mt-24 grain relative overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-16 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           <div>
             <div className="flex items-center gap-3 mb-5">
-              <Image
-                src={assetUrl(brand?.logo)}
-                alt={name}
-                width={52}
-                height={52}
-                className="rounded-full border border-gold/40 bg-paper-2"
-              />
+              {brand?.logo ? (
+                <Image
+                  src={assetUrl(brand.logo)}
+                  alt={name}
+                  width={52}
+                  height={52}
+                  className="rounded-full border border-gold/40 bg-paper-2"
+                />
+              ) : (
+                <span className="w-[52px] h-[52px] grid place-items-center rounded-full border border-gold/40 bg-paper-2 text-violet">
+                  <Sparkles size={22} aria-hidden="true" />
+                </span>
+              )}
               <div>
                 <span className="font-display text-xl font-extrabold block">{name}</span>
                 <span className="text-[10px] text-paper/50 tracking-[0.18em]">
@@ -34,7 +40,7 @@ export function Footer({ brand, categories }: { brand: Brand | null; categories:
             </div>
             <p className="text-paper/70 leading-relaxed text-[15px]">{brand?.taglineAr}</p>
             <div className="flex gap-3 mt-6">
-              <Link href="/custom-print" className="btn-gold text-sm">
+              <Link href="/custom-print" className="btn btn-gold text-sm">
                 ابدأ التخصيص <ArrowUpLeft size={16} />
               </Link>
             </div>

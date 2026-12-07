@@ -56,7 +56,7 @@ export function CartView({
   shippingError: string | null;
   brand: Brand | null;
 }) {
-  const { cart, loading, error: cartError, updateQty, remove, reset } = useCart();
+  const { cart, loading, error: cartError, updateQty, remove, reset, refresh } = useCart();
   const [governorate, setGovernorate] = useState(shipping?.governorates[0]?.code || "");
   const [coupon, setCoupon] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -138,12 +138,26 @@ export function CartView({
     );
   }
 
-  if (!cart || cart.items.length === 0) {
+  if (!cart) {
     return (
       <div className="container-page py-28">
-        {cartError || shippingError ? (
-          <ApiNotice message={[cartError, shippingError].filter(Boolean).join(" · ")} />
-        ) : null}
+        <div className="empty-state">
+          <h1 className="font-display text-2xl font-extrabold text-ink mb-3">تعذّر تحميل السلة</h1>
+          <p className="text-muted mb-6 max-w-md mx-auto">
+            {cartError || "خدمة المتجر مش متاحة دلوقتي. جرّب تاني بعد لحظات."}
+          </p>
+          <button type="button" onClick={() => void refresh()} className="btn-primary inline-flex">
+            إعادة المحاولة
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (cart.items.length === 0) {
+    return (
+      <div className="container-page py-28">
+        {shippingError ? <ApiNotice message={shippingError} /> : null}
         <EmptyState
           title="سلتك فاضية"
           description="ابدأ باختيار منتج من الكتالوج أو ارفع تصميمك من صفحة الطباعة حسب الطلب."
@@ -195,7 +209,7 @@ export function CartView({
       <p className="eyebrow mb-4">إتمام الطلب</p>
       <h1 className="font-display text-4xl sm:text-5xl text-ink mb-10">سلتك</h1>
 
-      {notices.length ? <ApiNotice message={notices.join(" · ")} /> : null}
+      {notices.length ? <ApiNotice message={notices.join("، ")} /> : null}
 
       <div className="grid lg:grid-cols-3 gap-10 lg:gap-12">
         <div className="lg:col-span-2 space-y-6">

@@ -19,7 +19,12 @@ export class ApiError extends Error {
 
 export function errorMessage(error: unknown) {
   if (error instanceof ApiError) return error.message;
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error) {
+    if (/fetch failed|failed to fetch|networkerror|load failed/i.test(error.message)) {
+      return "تعذّر الاتصال بخدمة المتجر. اتأكد من الإنترنت وجرّب تاني.";
+    }
+    return error.message;
+  }
   return "حدث خطأ غير متوقع، حاول مرة أخرى.";
 }
 
@@ -31,11 +36,24 @@ async function request<T>(path: string, init: RequestInit = {}, client = false):
   }
   headers.set("Accept", "application/json");
 
-  const response = await fetch(url, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers,
+      cache: "no-store",
+      signal: init.signal ?? AbortSignal.timeout(10_000),
+    });
+  } catch (cause) {
+    const timedOut = cause instanceof Error && (cause.name === "TimeoutError" || cause.name === "AbortError");
+    throw new ApiError(
+      timedOut
+        ? "خدمة المتجر مش مستجيبة دلوقتي. جرّب تاني بعد لحظات."
+        : "تعذّر الاتصال بخدمة المتجر. اتأكد من الإنترنت وجرّب تاني.",
+      503,
+      timedOut ? "TIMEOUT" : "NETWORK",
+    );
+  }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
