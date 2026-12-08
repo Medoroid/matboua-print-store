@@ -15,7 +15,11 @@ export function ContactCard({ brand }: { brand: Brand | null }) {
       <h2 id="legal-help-title" className="font-display text-2xl text-ink">
         محتاج مساعدة؟
       </h2>
-      <p className="text-sm text-muted mt-1">فريقنا هيرد عليك في أقرب وقت.</p>
+      <p className="text-sm text-muted mt-1">
+        {channels.length
+          ? "فريقنا هيرد عليك في أقرب وقت."
+          : "قنوات التواصل الرسمية قيد التحديث — هتظهر هنا بعد اعتمادها."}
+      </p>
       {channels.length ? (
         <div className="flex flex-wrap gap-3 mt-4">
           {channels.map((channel) => {
@@ -33,9 +37,7 @@ export function ContactCard({ brand }: { brand: Brand | null }) {
             );
           })}
         </div>
-      ) : (
-        <p className="mt-4 text-sm font-semibold text-ink">قنوات التواصل قيد التحديث.</p>
-      )}
+      ) : null}
       {brand?.hoursAr ? <p className="text-xs text-muted mt-4">{brand.hoursAr}</p> : null}
     </aside>
   );

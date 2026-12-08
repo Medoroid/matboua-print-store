@@ -7,7 +7,7 @@ import { ContactForm } from "@/components/legal/ContactForm";
 
 export const metadata: Metadata = {
   title: "تواصل معنا",
-  description: "واتساب، بريد، وعنوان الورشة للتواصل مع جالكسي ستور.",
+  description: "قنوات التواصل الرسمية وصفحة المراسلة في جالاكسي ستور.",
   alternates: { canonical: "/contact" },
 };
 
@@ -33,6 +33,12 @@ export default async function ContactPage() {
         <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-ink mb-3">تواصل معنا</h1>
         <p className="text-sm text-muted mb-8">آخر تحديث: {LEGAL_UPDATED}</p>
 
+        <p className="text-muted leading-relaxed mb-6">
+          قنوات التواصل الرسمية <strong>قيد التحديث</strong>. لما يتم اعتماد رقم الهاتف أو واتساب
+          أو البريد، هتظهر هنا وتتفعل المراسلة المباشرة. لحد ساعتها استخدم النموذج تحت بعد
+          تفعيله.
+        </p>
+
         {channels.length ? (
           <div className="grid sm:grid-cols-3 gap-4 mb-8">
             {channels.map((channel) => {
@@ -53,7 +59,10 @@ export default async function ContactPage() {
                         ? "ابعتلنا بريد"
                         : "اتصل بنا"}
                   </span>
-                  <span className="text-xs text-muted break-all" dir={channel.kind === "phone" ? "ltr" : undefined}>
+                  <span
+                    className="text-xs text-muted break-all"
+                    dir={channel.kind === "phone" ? "ltr" : undefined}
+                  >
                     {channel.label}
                   </span>
                 </a>
@@ -62,8 +71,8 @@ export default async function ContactPage() {
           </div>
         ) : (
           <p className="api-notice" role="status">
-            <MessageCircle size={18} className="shrink-0" /> قنوات التواصل قيد التحديث — ستظهر هنا
-            فور اعتماد البيانات.
+            <MessageCircle size={18} className="shrink-0" /> قنوات التواصل قيد التحديث — هتظهر هنا
+            فور اعتماد البيانات الرسمية.
           </p>
         )}
 
@@ -80,7 +89,9 @@ export default async function ContactPage() {
             <span>{brand?.address || "عنوان الورشة قيد التحديث."}</span>
           </p>
 
-          <p className="text-sm text-muted">وقت الرد المتوقع: خلال يوم عمل.</p>
+          <p className="text-sm text-muted">
+            وقت الرد هيتحدد بعد اعتماد قنوات التواصل. مش بنطلب بيانات بطاقة بنكية عبر هذه الصفحة.
+          </p>
         </section>
 
         <section className="mt-8 border border-line bg-paper-2 p-6 sm:p-8">

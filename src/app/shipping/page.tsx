@@ -1,33 +1,35 @@
 import type { Metadata } from "next";
-import { getBrand, getShipping, formatPrice } from "@/lib/api";
 import { LegalShell } from "@/components/legal/LegalShell";
 
 export const metadata: Metadata = {
   title: "الشحن والتوصيل",
-  description: "مدة التجهيز والتوصيل، المحافظات، والدفع عند الاستلام في جالكسي ستور.",
+  description: "مدة التجهيز والتوصيل، نطاق الشحن، والدفع عند الاستلام في جالاكسي ستور.",
   alternates: { canonical: "/shipping" },
 };
 
-export default async function ShippingPage() {
-  const [shipping, brand] = await Promise.all([
-    getShipping().catch(() => null),
-    getBrand().catch(() => null),
-  ]);
-  const freeFrom = shipping?.freeFrom || brand?.freeShippingFrom || 0;
-  const zones = shipping?.governorates || [];
-  const currency = brand?.currencyLabel || "ج.م";
-
+export default function ShippingPage() {
   return (
     <LegalShell
       title="الشحن والتوصيل"
       draft={false}
       sections={[
         {
+          id: "scope",
+          title: "نطاق الشحن",
+          content: (
+            <p>
+              بنشحن للمحافظات المدرجة في نموذج الطلب. لو محافظتك مش ظاهرة، تواصل معنا قبل إنشاء
+              الطلب ونساعدك نتحقق من الإمكانية.
+            </p>
+          ),
+        },
+        {
           id: "prep",
           title: "مدة التجهيز",
           content: (
             <p>
-              2–5 أيام عمل للطباعة والتغليف، حسب المنتج ووجود معاينة.
+              <strong>2–5 أيام عمل</strong> للطباعة والتغليف، حسب المنتج وحالة الملف. المدة تبدأ
+              بعد تأكيد الطلب واعتماد التصميم، مش من لحظة الإضافة للسلة.
             </p>
           ),
         },
@@ -36,45 +38,24 @@ export default async function ShippingPage() {
           title: "مدة التوصيل",
           content: (
             <p>
-              1–3 أيام عمل بعد التجهيز للقاهرة والجيزة، و2–4 لبقية المحافظات.
+              <strong>1–3 أيام عمل</strong> بعد التجهيز للقاهرة والجيزة، و<strong>2–4 أيام</strong>{" "}
+              لبقية المحافظات. المدة تقديرية، وقد تتأثر بالظروف أو بتأخير شركة الشحن.
             </p>
           ),
         },
         {
-          id: "governorates",
-          title: "المحافظات وتكلفة الشحن",
+          id: "cost",
+          title: "تكلفة الشحن",
           content: (
             <>
               <p>
-                الشحن متاح لـ22 محافظة. التكلفة تُحسب حسب المحافظة في السلة، ومجاني للطلبات من{" "}
-                {formatPrice(freeFrom, currency)}.
+                تكلفة الشحن بتتحسب حسب المحافظة وتظهر في ملخص الطلب قبل التأكيد. مفيش رسوم إضافية
+                غير اللي ظاهرة في السلة.
               </p>
-              {zones.length ? (
-                <div className="overflow-x-auto mt-4">
-                  <table className="legal-table">
-                    <thead>
-                      <tr>
-                        <th>المحافظة</th>
-                        <th>الشحن</th>
-                        <th>مدة التوصيل</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {zones.map((zone) => (
-                        <tr key={zone.code}>
-                          <td>{zone.nameAr}</td>
-                          <td className="tabular">{formatPrice(zone.fee, currency)}</td>
-                          <td>{zone.etaAr}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="text-muted">
-                  قائمة المحافظات والأسعار ستظهر هنا بعد تفعيل إعدادات الشحن.
-                </p>
-              )}
+              <p className="text-muted">
+                لو الطلب مؤهل لشحن مجاني، بيظهر ذلك في السلة قبل تأكيد الطلب. الحد المعتمد للشحن
+                المجاني هو اللي بيتطبق في السلة.
+              </p>
             </>
           ),
         },
@@ -82,28 +63,32 @@ export default async function ShippingPage() {
           id: "payment",
           title: "الدفع",
           content: (
-            <p>عند الاستلام نقدًا. لا يوجد دفع إلكتروني في الوقت الحالي.</p>
+            <p>
+              الدفع عند الاستلام نقدًا فقط حاليًا. لا نطلب بيانات بطاقة بنكية عبر الموقع أو عبر
+              صفحات التواصل.
+            </p>
           ),
         },
         {
           id: "packaging",
           title: "التغليف",
           content: (
-            <p>تغليف واقٍ، والمنتجات القابلة للإهداء تُغلَّف جاهزة.</p>
+            <p>
+              تغليف واقٍ للمنتج. تغليف الهدايا متاح كخيار على المنتجات المؤهلة، وسعره يظهر قبل
+              الإضافة للسلة.
+            </p>
           ),
         },
         {
           id: "tracking",
-          title: "التتبع",
+          title: "تتبع الطلب",
           content: (
             <p>
-              بعد التأكيد يوصلك رقم الطلب، وتقدر تتبعه من{" "}
+              بعد تأكيد الطلب يوصلك رقم الطلب، وتقدر تتبعه من{" "}
               <a href="/orders/track" className="underline font-bold text-ink">
-                صفحة التتبع
-              </a>
-              <span dir="ltr">/</span>
-              <span className="tabular">{freeFrom ? formatPrice(freeFrom, currency) : "1500"} ج.م</span>
-              برقم الطلب والموبايل.
+                صفحة تتبع الطلب
+              </a>{" "}
+              برقم الطلب ورقم الموبايل.
             </p>
           ),
         },
@@ -112,7 +97,8 @@ export default async function ShippingPage() {
           title: "تعذّر التسليم",
           content: (
             <p>
-              بعد محاولتين بدون رد، يرجع الطلب للورشة ويُنسّق موعد جديد خلال 7 أيام.
+              بعد محاولتين بدون رد، يرجع الطلب للورشة، وننسّق موعدًا جديدًا خلال{" "}
+              <strong>7 أيام</strong>. قد تُحتسب رسوم إعادة شحن حسب الحالة، وبنوضحها قبل التنفيذ.
             </p>
           ),
         },
@@ -121,7 +107,18 @@ export default async function ShippingPage() {
           title: "عنوان خاطئ",
           content: (
             <p>
-              عدّل العنوان قبل الشحن بالتواصل معنا؛ بعد الخروج للتوصيل قد تُحتسب رسوم إضافية.
+              عدّل العنوان قبل خروج الطلب للشحن بالتواصل معنا. بعد خروج الطلب للتوصيل قد تُحتسب
+              رسوم إضافية حسب شركة الشحن.
+            </p>
+          ),
+        },
+        {
+          id: "pickup",
+          title: "الاستلام من الورشة",
+          content: (
+            <p>
+              متاح بعد تأكيد الطلب. عنوان الورشة وساعات الاستلام <strong>قيد التحديث</strong>،
+              وهنعلنهم هنا بعد اعتمادهم.
             </p>
           ),
         },

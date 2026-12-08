@@ -157,7 +157,7 @@ export function ContactForm({ whatsappHref, email, subject }: Props) {
       ) : null}
 
       <button type="submit" className="btn btn-violet justify-self-start" disabled={!hasChannel}>
-        <Send size={16} /> ابعت
+        <Send size={16} /> {hasChannel ? "ابعت" : "المراسلة قيد التفعيل"}
       </button>
       {!hasChannel ? (
         <p className="text-xs text-muted">قنوات التواصل قيد التحديث — النموذج هيشتغل أول ما تتضاف.</p>
