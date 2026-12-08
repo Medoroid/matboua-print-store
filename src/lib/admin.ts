@@ -1,4 +1,5 @@
 import { ApiError, type Product } from "./api";
+import { readMockups, type ProductMockup } from "./mockups";
 
 const TOKEN_KEY = "galaxy-admin-token";
 const PROXY = "/backend";
@@ -79,9 +80,107 @@ export type AdminPrintJob = {
   updatedAt: string;
 };
 
-export type AdminProduct = Product & { active: boolean };
+export type AdminProduct = Product & { active: boolean; sort?: number };
+
+export type AdminCategory = {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  blurbAr: string;
+  printGuideAr: string;
+  kind: "pod" | "mixed" | "stock";
+  sort: number;
+  active: boolean;
+  productCount: number;
+};
+
+export type BrandType = { arabic: string; display: string; latin: string };
+
+export type AdminBrand = {
+  name: string;
+  nameAr: string;
+  taglineAr: string;
+  taglineEn: string;
+  logo: string;
+  currency: string;
+  currencyLabel: string;
+  colors: Record<string, string>;
+  type: BrandType;
+  hoursAr: string;
+  pickupNote: string;
+  shopPhone: string;
+  whatsapp: string;
+  supportEmail: string;
+  address: string;
+  freeShippingFrom: number;
+  instapay: { name: string; number: string; ready: boolean };
+  payments: { code: string; labelAr: string }[];
+  marks: string[];
+};
 
 export type AdminSettings = Record<string, string>;
+
+export type ProductOptionDraft = {
+  code: string;
+  labelAr: string;
+  price: number;
+  hex?: string;
+};
+
+/** Full body accepted by POST /api/admin/products (mirrors the backend zod schema). */
+export type ProductInput = {
+  slug: string;
+  categorySlug: string;
+  nameAr: string;
+  nameEn: string;
+  summaryAr: string;
+  descriptionAr: string;
+  fulfillment: "pod" | "stock";
+  basePrice: number;
+  compareAt?: number | null;
+  badge?: string | null;
+  image?: string | null;
+  leadDays: number;
+  stock?: number | null;
+  featured?: boolean;
+  options: {
+    printMode: "upload" | "text" | "either" | "none";
+    textMax: number;
+    fonts: { code: string; labelAr: string }[];
+    sizes: ProductOptionDraft[];
+    colors: ProductOptionDraft[];
+    extras: ProductOptionDraft[];
+  };
+  specs: Record<string, string>;
+  visual: { mark: VisualMark; accent: VisualAccent };
+};
+
+export const VISUAL_MARKS = [
+  "frame",
+  "frames",
+  "mug",
+  "shirt",
+  "hoodie",
+  "medal",
+  "book",
+  "box",
+  "card",
+  "spark",
+] as const;
+
+export const VISUAL_ACCENTS = [
+  "gold",
+  "violet",
+  "blush",
+  "lavender",
+  "amber",
+  "paper",
+  "ink",
+] as const;
+
+export type VisualMark = (typeof VISUAL_MARKS)[number];
+export type VisualAccent = (typeof VISUAL_ACCENTS)[number];
 
 type RequestInitWithToken = RequestInit & { token?: string | null };
 
@@ -110,6 +209,16 @@ async function request<T>(path: string, init: RequestInitWithToken = {}): Promis
     );
   }
   return payload as T;
+}
+
+/** True when the endpoint has not been deployed yet (backend branch not live). */
+export function isEndpointMissing(cause: unknown) {
+  if (!(cause instanceof ApiError)) return false;
+  return cause.status === 404 || cause.status === 405 || cause.status === 501;
+}
+
+export function isSessionError(cause: unknown) {
+  return cause instanceof ApiError && (cause.status === 401 || cause.status === 403);
 }
 
 export function adminToken() {
@@ -141,9 +250,10 @@ export async function adminMe(token: string) {
   return data.user;
 }
 
+/* ------------------------------ Orders ------------------------------ */
+
 export async function adminStats(token: string) {
-  const data = await request<AdminStats>("/api/admin/stats", { token });
-  return data;
+  return request<AdminStats>("/api/admin/stats", { token });
 }
 
 export async function adminOrders(token: string, status?: string) {
@@ -183,22 +293,180 @@ export async function patchPrintJob(token: string, id: string, status: string) {
   );
 }
 
+/* ----------------------------- Products ----------------------------- */
+
+function normalizeAdminProduct(product: AdminProduct): AdminProduct {
+  return { ...product, mockups: readMockups(product) };
+}
+
 export async function adminProducts(token: string) {
   const data = await request<{ products: AdminProduct[] }>("/api/admin/products", { token });
-  return data.products;
+  return data.products.map(normalizeAdminProduct);
+}
+
+export async function adminProduct(token: string, id: string) {
+  const data = await request<{ product: AdminProduct }>(
+    `/api/admin/products/${encodeURIComponent(id)}`,
+    { token },
+  );
+  return normalizeAdminProduct(data.product);
+}
+
+export async function createAdminProduct(token: string, body: ProductInput) {
+  const data = await request<{ product: AdminProduct }>("/api/admin/products", {
+    token,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return normalizeAdminProduct(data.product);
 }
 
 export async function patchAdminProduct(
   token: string,
   id: string,
-  body: { basePrice?: number; stock?: number | null; active?: boolean },
+  body: Partial<ProductInput> & { active?: boolean },
 ) {
   const data = await request<{ product: AdminProduct }>(
     `/api/admin/products/${encodeURIComponent(id)}`,
     { token, method: "PATCH", body: JSON.stringify(body) },
   );
-  return data.product;
+  return normalizeAdminProduct(data.product);
 }
+
+/**
+ * Deletes a product. The backend answers 409 ACTIVE_ORDERS when the product
+ * still has open orders, and archives instead of deleting when order history
+ * exists. Callers should offer archive as the safe fallback.
+ */
+export async function deleteAdminProduct(token: string, id: string) {
+  return request<{ ok?: boolean; archived?: boolean; deleted?: boolean; orders?: string[] }>(
+    `/api/admin/products/${encodeURIComponent(id)}`,
+    { token, method: "DELETE" },
+  );
+}
+
+export async function uploadAdminProductImage(token: string, id: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const data = await request<{ product: AdminProduct; upload: { url: string; mime: string; bytes: number } }>(
+    `/api/admin/products/${encodeURIComponent(id)}/image`,
+    { token, method: "POST", body: form },
+  );
+  return data;
+}
+
+/* ---------------------------- Categories ---------------------------- */
+
+export async function adminCategories(token: string) {
+  const data = await request<{ categories: AdminCategory[] }>("/api/admin/categories", { token });
+  return data.categories;
+}
+
+export type CategoryInput = {
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  blurbAr: string;
+  printGuideAr: string;
+  kind: "pod" | "mixed" | "stock";
+  sort: number;
+  active: boolean;
+};
+
+export async function createAdminCategory(token: string, body: CategoryInput) {
+  const data = await request<{ category: AdminCategory }>("/api/admin/categories", {
+    token,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return data.category;
+}
+
+export async function patchAdminCategory(token: string, id: string, body: Partial<CategoryInput>) {
+  const data = await request<{ category: AdminCategory }>(
+    `/api/admin/categories/${encodeURIComponent(id)}`,
+    { token, method: "PATCH", body: JSON.stringify(body) },
+  );
+  return data.category;
+}
+
+export async function deleteAdminCategory(token: string, id: string) {
+  return request<{ ok?: boolean; deleted?: boolean }>(
+    `/api/admin/categories/${encodeURIComponent(id)}`,
+    { token, method: "DELETE" },
+  );
+}
+
+/* ------------------------------ Brand ------------------------------- */
+
+export async function adminBrand(token: string) {
+  const data = await request<{ brand: AdminBrand }>("/api/admin/brand", { token });
+  return data.brand;
+}
+
+export async function patchAdminBrand(token: string, body: Partial<AdminBrand>) {
+  const data = await request<{ brand: AdminBrand }>("/api/admin/brand", {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+  return data.brand;
+}
+
+/* ----------------------------- Mockups ------------------------------ */
+
+export type MockupInput = {
+  angle: string;
+  imageUrl: string;
+  maskSvg?: string | null;
+  position: { x: number; y: number; scale: number; rotation: number };
+};
+
+export async function adminProductMockups(token: string, productId: string): Promise<ProductMockup[]> {
+  const data = await request<{ mockups: unknown }>(
+    `/api/admin/products/${encodeURIComponent(productId)}/mockups`,
+    { token },
+  );
+  return readMockups({ mockups: data.mockups });
+}
+
+export async function createAdminMockup(token: string, productId: string, body: MockupInput) {
+  return request<{ mockup: unknown }>(`/api/admin/products/${encodeURIComponent(productId)}/mockups`, {
+    token,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function patchAdminMockup(
+  token: string,
+  mockupId: string,
+  body: Partial<MockupInput>,
+) {
+  return request<{ mockup: unknown }>(`/api/admin/mockups/${encodeURIComponent(mockupId)}`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export async function deleteAdminMockup(token: string, mockupId: string) {
+  return request<{ ok?: boolean }>(`/api/admin/mockups/${encodeURIComponent(mockupId)}`, {
+    token,
+    method: "DELETE",
+  });
+}
+
+export async function uploadAdminMockupImage(token: string, productId: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return request<{ upload: { url: string } }>(
+    `/api/admin/products/${encodeURIComponent(productId)}/mockups/image`,
+    { token, method: "POST", body: form },
+  );
+}
+
+/* ----------------------------- Settings ----------------------------- */
 
 export async function adminSettings(token: string) {
   const data = await request<{ settings: AdminSettings }>("/api/admin/settings", { token });
