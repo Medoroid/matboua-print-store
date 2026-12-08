@@ -154,7 +154,7 @@ export function Footer({ brand, categories }: { brand: Brand | null; categories:
           </div>
         </div>
 
-        <div className="border-t border-paper/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-paper/70">
+        <div className="footer-bottom border-t border-paper/10 mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
           <p>© 2026 {name}. كل الحقوق محفوظة.</p>
           <nav aria-label="روابط السياسات" className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link href="/privacy" className="footer-bottom-link hover:text-gold transition-colors">الخصوصية</Link>
