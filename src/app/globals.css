@@ -755,6 +755,68 @@ img {
 .price { display: flex; align-items: baseline; gap: 9px; font-weight: 700; font-size: 15px; }
 .price .was { font-size: 12.5px; font-weight: 400; color: var(--muted); text-decoration: line-through; }
 
+/* ---------------- product media + mockup preview ---------------- */
+.mockup-stage { overflow: hidden; background: var(--paper-2); }
+.mockup-stage img { -webkit-user-drag: none; user-select: none; }
+.mockup-print-area {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+}
+.mockup-print-area[data-empty="true"] {
+  border: 2px dashed color-mix(in srgb, var(--pink-deep) 52%, transparent);
+  background: color-mix(in srgb, var(--paper) 24%, transparent);
+}
+.mockup-hint {
+  font-size: clamp(9px, 7cqw, 15px);
+  font-weight: 600;
+  color: var(--pink-deep);
+  text-align: center;
+  padding: 4px;
+  opacity: 0.78;
+}
+.mockup-text {
+  max-width: 100%;
+  padding: 6%;
+  font-family: var(--font-display), serif;
+  font-size: clamp(11px, 9cqw, 46px);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.media-switch {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.media-switch button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.media-switch button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.media-switch button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .media-switch button { min-height: 44px; }
+}
+
+
 /* ---------------- generated artwork ---------------- */
 .product-art, .palette-art {
   position: absolute;

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -15,10 +14,12 @@ import {
 } from "lucide-react";
 import type { Brand, CartSelection, Product, Upload } from "@/lib/api";
 import { assetUrl, errorMessage, formatPrice } from "@/lib/api";
+import { mockupKindFor } from "@/lib/product-media";
 import { useCart } from "@/lib/cart";
 import { ArtworkUpload } from "./ArtworkUpload";
+import { ProductMediaImage } from "./ProductMediaImage";
+import { ProductMockupViewer } from "./ProductMockupViewer";
 import { ProductCard } from "./ProductCard";
-import { ProductVisual } from "./Visuals";
 import { useToast } from "./Toast";
 
 type AddState = "idle" | "adding" | "added" | "error";
@@ -45,6 +46,10 @@ export function ProductView({
   const [qty, setQty] = useState(1);
   const [state, setState] = useState<AddState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [media, setMedia] = useState<"photo" | "design">("photo");
+
+  const mockupKind = mockupKindFor(product.slug, product.category.slug);
+  const showDesign = Boolean(mockupKind) && media === "design";
 
   const unitPrice =
     product.basePrice +
@@ -125,22 +130,47 @@ export function ProductView({
       <div className="grid lg:grid-cols-2 gap-12">
         <div className="order-2 lg:order-1">
           <div className="relative aspect-[4/5] bg-paper-2 overflow-hidden">
-            {product.image ? (
-              <Image
-                src={assetUrl(product.image)}
-                alt={product.nameAr}
-                fill
-                priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
+            {mockupKind && showDesign ? (
+              <ProductMockupViewer
+                kind={mockupKind}
+                productName={product.nameAr}
+                artworkUrl={artwork ? assetUrl(artwork.url) : null}
+                text={text}
               />
             ) : (
-              <ProductVisual mark={product.visual.mark} accent={product.visual.accent} brand={brand} label={product.nameEn} />
+              <ProductMediaImage
+                product={product}
+                brand={brand}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                priority
+              />
             )}
             {product.badge ? <span className="badge">{product.badge}</span> : null}
           </div>
+
+          {mockupKind ? (
+            <div className="media-switch mt-3" role="group" aria-label="طريقة عرض المنتج">
+              <button
+                type="button"
+                aria-pressed={media === "photo"}
+                onClick={() => setMedia("photo")}
+              >
+                صورة المنتج
+              </button>
+              <button
+                type="button"
+                aria-pressed={media === "design"}
+                onClick={() => setMedia("design")}
+              >
+                معاينة التصميم
+              </button>
+            </div>
+          ) : null}
+
           <p className="text-xs text-muted mt-3">
-            الصورة توضيحية للمنتج — المعاينة النهائية بتتأكد قبل الطباعة.
+            {showDesign
+              ? "المعاينة تقريبية: الإطار المتقطع هو حدود الطباعة الآمنة. بنراجع الملف وأبعاده قبل التنفيذ."
+              : "الصورة توضيحية للمنتج — المعاينة النهائية بتتأكد قبل الطباعة."}
           </p>
         </div>
 
@@ -225,7 +255,11 @@ export function ProductView({
                 className="field min-h-[52px] w-full bg-white border-[1.5px] border-line px-4 py-3 outline-none focus:border-violet"
                 value={text}
                 maxLength={options.textMax}
-                onChange={(event) => setText(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setText(value);
+                  if (value.trim() && mockupKind) setMedia("design");
+                }}
                 placeholder="اكتب النص اللي عايز تطبعه"
               />
               {options.fonts.length > 0 ? (
@@ -248,7 +282,14 @@ export function ProductView({
 
           {mustUpload ? (
             <div className="mb-6">
-              <ArtworkUpload onUpload={setArtwork} label="ملف الطباعة" optional={options.printMode === "either"} />
+              <ArtworkUpload
+                onUpload={(upload) => {
+                  setArtwork(upload);
+                  if (upload && mockupKind) setMedia("design");
+                }}
+                label="ملف الطباعة"
+                optional={options.printMode === "either"}
+              />
             </div>
           ) : null}
 

@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-08T18:12:01.240Z",
+  "note": "قوالب مؤقتة مرسومة داخليًا (بلا ترخيص خارجي) بدقة 2000x2500. إحداثيات منطقة الطباعة نسبية 0..1. استبدلها بصور حقيقية عند توفرها.",
+  "canvas": {
+    "width": 2000,
+    "height": 2500,
+    "ratio": "4:5"
+  },
+  "printAreaModel": "normalized x,y,w,h من أعلى اليسار. circle يستخدم cx,cy,r ونصف القطر نسبة لعرض الصورة.",
+  "templates": {
+    "canvas": {
+      "type": "canvas",
+      "nameAr": "كانفس",
+      "files": {
+        "svg": "/assets/mockups/canvas.svg",
+        "png": "/assets/mockups/canvas.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.19,
+        "y": 0.144,
+        "w": 0.62,
+        "h": 0.712
+      },
+      "safeMargin": 0.03,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "mug": {
+      "type": "mug",
+      "nameAr": "مج",
+      "files": {
+        "svg": "/assets/mockups/mug.svg",
+        "png": "/assets/mockups/mug.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.33,
+        "y": 0.412,
+        "w": 0.34,
+        "h": 0.224
+      },
+      "safeMargin": 0.025,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "tshirt": {
+      "type": "tshirt",
+      "nameAr": "تيشيرت",
+      "files": {
+        "svg": "/assets/mockups/tshirt.svg",
+        "png": "/assets/mockups/tshirt.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.35,
+        "y": 0.36,
+        "w": 0.3,
+        "h": 0.28
+      },
+      "safeMargin": 0.03,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "hoodie": {
+      "type": "hoodie",
+      "nameAr": "هودي",
+      "files": {
+        "svg": "/assets/mockups/hoodie.svg",
+        "png": "/assets/mockups/hoodie.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.35,
+        "y": 0.38,
+        "w": 0.3,
+        "h": 0.25
+      },
+      "safeMargin": 0.03,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "medal": {
+      "type": "medal",
+      "nameAr": "ميدالية",
+      "files": {
+        "svg": "/assets/mockups/medal.svg",
+        "png": "/assets/mockups/medal.png"
+      },
+      "printArea": {
+        "shape": "circle",
+        "cx": 0.5,
+        "cy": 0.568,
+        "r": 0.143
+      },
+      "safeMargin": 0.02,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "box": {
+      "type": "box",
+      "nameAr": "بوكس هدايا",
+      "files": {
+        "svg": "/assets/mockups/box.svg",
+        "png": "/assets/mockups/box.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.25,
+        "y": 0.42,
+        "w": 0.5,
+        "h": 0.36
+      },
+      "safeMargin": 0.03,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    },
+    "agenda": {
+      "type": "agenda",
+      "nameAr": "أجندة",
+      "files": {
+        "svg": "/assets/mockups/agenda.svg",
+        "png": "/assets/mockups/agenda.png"
+      },
+      "printArea": {
+        "shape": "rect",
+        "x": 0.325,
+        "y": 0.208,
+        "w": 0.35,
+        "h": 0.44
+      },
+      "safeMargin": 0.03,
+      "defaultTransform": {
+        "zoom": 1,
+        "rotate": 0,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "angles": [
+        "front"
+      ]
+    }
+  }
+}
