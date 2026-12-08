@@ -60,16 +60,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   ]);
 
   const colors = brand?.colors || {};
+  // Only inject accent/decoration colors, NOT ink/paper (design tokens that must stay consistent)
   const brandStyle = {
-    ...(colors.ink ? { "--ink": colors.ink } : {}),
-    ...(colors.night ? { "--night": colors.night } : {}),
     ...(colors.violet ? { "--violet": colors.violet } : {}),
     ...(colors.violetDeep ? { "--violet-deep": colors.violetDeep } : {}),
     ...(colors.gold ? { "--gold": colors.gold } : {}),
     ...(colors.amber ? { "--gold-soft": colors.amber } : {}),
     ...(colors.blush ? { "--pink": colors.blush } : {}),
     ...(colors.lavender ? { "--lavender": colors.lavender } : {}),
-    ...(colors.paper ? { "--paper": colors.paper } : {}),
+    ...(colors.night ? { "--night": colors.night } : {}),
+    // DO NOT inject ink, paper, ink-2, ink-3, paper-2, line - these are design tokens
   } as CSSProperties;
 
   return (

@@ -7,7 +7,7 @@ import { ContactForm } from "@/components/legal/ContactForm";
 
 export const metadata: Metadata = {
   title: "تواصل معنا",
-  description: "قنوات التواصل مع جالكسي ستور للاستفسارات والطلبات والشكاوى.",
+  description: "واتساب، بريد، وعنوان الورشة للتواصل مع جالكسي ستور.",
   alternates: { canonical: "/contact" },
 };
 
@@ -48,10 +48,10 @@ export default async function ContactPage() {
                   <Icon size={20} className="text-violet" aria-hidden="true" />
                   <span className="font-bold text-ink">
                     {channel.kind === "whatsapp"
-                      ? "واتساب"
+                      ? "راسلنا على واتساب"
                       : channel.kind === "email"
-                        ? "البريد الإلكتروني"
-                        : "هاتف"}
+                        ? "ابعتلنا بريد"
+                        : "اتصل بنا"}
                   </span>
                   <span className="text-xs text-muted break-all" dir={channel.kind === "phone" ? "ltr" : undefined}>
                     {channel.label}
@@ -62,8 +62,8 @@ export default async function ContactPage() {
           </div>
         ) : (
           <p className="api-notice" role="status">
-            <MessageCircle size={18} className="shrink-0" /> قنوات التواصل قيد التحديث — هنضيفها هنا
-            أول ما تتأكد.
+            <MessageCircle size={18} className="shrink-0" /> قنوات التواصل قيد التحديث — ستظهر هنا
+            فور اعتماد البيانات.
           </p>
         )}
 
@@ -80,7 +80,7 @@ export default async function ContactPage() {
             <span>{brand?.address || "عنوان الورشة قيد التحديث."}</span>
           </p>
 
-          <p className="text-sm text-muted">وقت الرد المتوقع: في أقرب وقت ممكن.</p>
+          <p className="text-sm text-muted">وقت الرد المتوقع: خلال يوم عمل.</p>
         </section>
 
         <section className="mt-8 border border-line bg-paper-2 p-6 sm:p-8">

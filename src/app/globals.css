@@ -143,6 +143,18 @@ img {
   font-weight: 700;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------------- typography helpers ---------------- */
 .eyebrow {
   display: inline-flex;
@@ -336,11 +348,12 @@ img {
 .announce {
   background: linear-gradient(90deg, var(--violet-deep), var(--violet) 55%, var(--pink-deep));
   color: #fff;
-  font-size: 12.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-align: center;
-  padding: 9px var(--gutter);
+  padding: 6px var(--gutter);
+  line-height: 1.4;
 }
 .announce b { color: var(--gold); font-weight: 700; }
 .site-header {
@@ -355,8 +368,8 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  height: 78px;
+  gap: 16px;
+  height: 64px;
 }
 .logo-badge {
   width: 46px;
@@ -1945,11 +1958,8 @@ footer.bg-ink .news button { border-radius: 0; }
 .crumb-link {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
-  padding-block: 4px;
-}
-@media (max-width: 640px) {
-  .crumb-link { min-height: 44px; }
+  min-height: 44px;
+  padding-block: 8px;
 }
 
 /* draft notice for unapproved policy content */
@@ -1967,15 +1977,10 @@ footer.bg-ink .news button { border-radius: 0; }
 
 /* T15 touch/contrast fixes */
 .legal-toc a { min-height: 44px; }
-.crumb-link { min-height: 32px; }
 .footer-bottom-link {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding-block: 4px;
-}
-@media (pointer: coarse) {
-  .crumb-link { min-height: 44px; }
-  .footer-bottom-link { min-height: 44px; }
+  min-height: 44px;
+  padding-block: 8px;
 }
 .legal-faq summary h3 { font: inherit; margin: 0; }

@@ -82,7 +82,7 @@ export function ArtworkUpload({
           ref={inputRef}
           id={inputId}
           type="file"
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          className="sr-only"
           accept={ACCEPT}
           aria-label={label}
           onChange={(event) => handleFile(event.target.files?.[0])}
