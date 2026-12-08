@@ -170,9 +170,6 @@ export function CartView({
       return (
         <div className="container-page py-24">
           <div className="empty-state">
-            <span className="stamp text-pink-deep border-pink-deep mb-6">
-              <AlertTriangle size={14} /> انتهت السلة السابقة
-            </span>
             <h1 className="font-display text-2xl font-extrabold text-ink mb-3">
               انتهت السلة السابقة
             </h1>

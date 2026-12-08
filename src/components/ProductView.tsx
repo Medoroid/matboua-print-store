@@ -134,7 +134,7 @@ export function ProductView({
 
         <div className="order-1 lg:order-2">
           <p className="text-[13px] font-semibold text-pink-deep mb-2">{product.category.nameAr}</p>
-          <h1 className="font-display text-3xl sm:text-4xl text-ink mb-3">{product.nameAr}</h1>
+          <h1 className="font-display text-[34px] sm:text-[40px] text-ink mb-3">{product.nameAr}</h1>
           <p className="text-lg text-muted leading-relaxed mb-5">{product.summaryAr}</p>
           <p className="font-display text-2xl font-extrabold text-ink tabular mb-6">
             {formatPrice(unitPrice, product.currency)}

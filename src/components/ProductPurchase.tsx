@@ -143,7 +143,7 @@ export function ProductPurchase({ product, brand }: { product: Product; brand: B
           <p className="text-pink-deep font-bold text-sm font-display mb-3">
             {product.category.nameAr} · {product.madeToOrder ? "طباعة حسب الطلب" : "جاهز في الورشة"}
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight mb-4">{product.nameAr}</h1>
+          <h1 className="font-display text-[34px] sm:text-[40px] font-extrabold text-ink leading-tight mb-4">{product.nameAr}</h1>
           <div className="flex items-center gap-3 mb-6 flex-wrap">
             <span className="font-display text-2xl font-extrabold text-ink">{formatPrice(estimated, product.currency)}</span>
             {estimated !== product.basePrice ? (
