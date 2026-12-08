@@ -83,6 +83,9 @@ export type Brand = {
   hoursAr: string;
   pickupNote: string;
   shopPhone: string;
+  supportEmail?: string;
+  whatsapp?: string;
+  address?: string;
   freeShippingFrom: number;
   instapay: { name: string; number: string; ready: boolean };
   payments: { code: string; labelAr: string }[];

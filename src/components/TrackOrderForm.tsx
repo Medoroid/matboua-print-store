@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { errorMessage, trackOrder, type Brand, type Order } from "@/lib/api";
 import { OrderDetails } from "./OrderDetails";
@@ -43,7 +44,18 @@ export function TrackOrderForm({ brand }: { brand: Brand | null }) {
         </button>
       </form>
 
-      {error ? <ApiNotice message={error} /> : null}
+      {error ? (
+        <div>
+          <ApiNotice message={error} />
+          <p className="text-sm text-muted -mt-3 mb-6">
+            راجع رقم الطلب والموبايل اللي استخدمته في الطلب، أو{" "}
+            <Link href="/contact" className="underline font-bold text-ink">
+              تواصل معنا
+            </Link>
+            .
+          </p>
+        </div>
+      ) : null}
       {order ? <OrderDetails order={order} brand={brand} /> : null}
     </div>
   );

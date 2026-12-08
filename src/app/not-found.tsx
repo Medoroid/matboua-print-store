@@ -21,6 +21,12 @@ export default function NotFound() {
           <Link href="/products" className="btn btn-outline">
             كل المنتجات
           </Link>
+          <Link href="/faq" className="btn btn-ghost text-ink">
+            الأسئلة الشائعة
+          </Link>
+          <Link href="/contact" className="btn btn-ghost text-ink">
+            تواصل معنا
+          </Link>
         </div>
       </div>
     </div>

@@ -34,7 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand().catch(() => null);
   const name = brand?.nameAr || brand?.name || SITE.fallbackName;
   const title = `${name} | ${SITE_METADATA.tagline}`;
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://matboua-print-store.vercel.app"
+  ).replace(/\/$/, "");
   return {
+    metadataBase: new URL(siteUrl),
     title: {
       default: title,
       template: `%s | ${name}`,

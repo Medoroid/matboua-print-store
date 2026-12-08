@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { FileText, Loader2, Trash2, Upload as UploadIcon } from "lucide-react";
 import { errorMessage, uploadArtwork, type Upload } from "@/lib/api";
 
@@ -25,6 +25,7 @@ export function ArtworkUpload({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -68,7 +69,8 @@ export function ArtworkUpload({
         {label} {optional ? "(اختياري)" : "*"}
       </p>
       <label
-        className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-line bg-paper-2 p-8 text-center cursor-pointer hover:border-violet transition-colors min-h-[140px]"
+        htmlFor={inputId}
+        className="relative flex flex-col items-center justify-center gap-2 border-2 border-dashed border-line bg-paper-2 p-8 text-center cursor-pointer hover:border-violet transition-colors min-h-[140px]"
         aria-busy={loading}
       >
         {loading ? <Loader2 size={26} className="text-violet animate-spin" /> : <UploadIcon size={26} className="text-violet" />}
@@ -78,9 +80,11 @@ export function ArtworkUpload({
         <span className="text-xs text-muted">JPG أو PNG أو WEBP — حتى ١٢ ميجا</span>
         <input
           ref={inputRef}
+          id={inputId}
           type="file"
-          className="sr-only"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           accept={ACCEPT}
+          aria-label={label}
           onChange={(event) => handleFile(event.target.files?.[0])}
         />
       </label>

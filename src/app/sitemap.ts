@@ -16,6 +16,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/gift-boxes`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/custom-print`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/orders/track`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/terms`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/shipping`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${BASE}/returns`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${BASE}/faq`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${BASE}/contact`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const categoryPages: MetadataRoute.Sitemap = categories.map((category) => ({

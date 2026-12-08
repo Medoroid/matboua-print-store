@@ -15,15 +15,18 @@ export function EmptyState({
   description,
   href = "/",
   label = "العودة للرئيسية",
+  as = "h2",
 }: {
   title: string;
   description?: string;
   href?: string;
   label?: string;
+  as?: "h1" | "h2";
 }) {
+  const Heading = as;
   return (
     <div className="empty-state">
-      <h2 className="font-display text-2xl font-extrabold text-ink mb-2">{title}</h2>
+      <Heading className="font-display text-2xl font-extrabold text-ink mb-2">{title}</Heading>
       {description ? <p className="text-muted mb-6 max-w-md mx-auto">{description}</p> : null}
       <Link href={href} className="btn-primary inline-flex">
         {label}

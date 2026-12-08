@@ -45,16 +45,14 @@ export default async function ProductsPage({
 
       {categories.length ? (
         <div className="flex gap-3 flex-wrap mb-10 pb-6 border-b border-line">
-          <Link href="/products" className={`text-sm font-semibold px-4 py-2 border transition-colors ${query.category ? "border-line text-muted hover:border-ink hover:text-ink" : "bg-ink text-paper border-ink"}`}>
+          <Link href="/products" className={`filter-chip ${query.category ? "" : "is-active"}`}>
             الكل
           </Link>
           {categories.map((category) => (
             <Link
               key={category.slug}
               href={`/products?category=${category.slug}`}
-              className={`text-sm font-semibold px-4 py-2 border transition-colors ${
-                query.category === category.slug ? "bg-ink text-paper border-ink" : "border-line text-muted hover:border-ink hover:text-ink"
-              }`}
+              className={`filter-chip ${query.category === category.slug ? "is-active" : ""}`}
             >
               {category.nameAr}
             </Link>

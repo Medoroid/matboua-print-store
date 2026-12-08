@@ -110,11 +110,11 @@ export function ProductView({
   return (
     <div className="container-page py-10 sm:py-14 pb-28 lg:pb-14">
       <nav className="text-[13px] text-muted mb-8 flex items-center gap-2 flex-wrap" aria-label="مسار التنقل">
-        <Link href="/" className="hover:text-violet">
+        <Link href="/" className="crumb-link hover:text-violet">
           الرئيسية
         </Link>
         <span>/</span>
-        <Link href={`/category/${product.category.slug}`} className="hover:text-violet">
+        <Link href={`/category/${product.category.slug}`} className="crumb-link hover:text-violet">
           {product.category.nameAr}
         </Link>
         <span>/</span>

@@ -73,6 +73,9 @@ export function CartView({
   const currency = brand?.currencyLabel || cart?.currency || "ج.م";
   const cartKey = cart?.id;
   const cartVersion = cart?.items.map((item) => `${item.id}:${item.qty}`).join("|") || "";
+  // A quote belongs to the cart it was requested for; ignore it once the cart is
+  // emptied or replaced instead of showing stale totals.
+  const activeQuote = cartKey && cartVersion ? quote : null;
 
   // Wait for a pause in typing before asking the server for a new quote, so a
   // coupon typed character by character does not fire a request per keystroke.
@@ -84,10 +87,7 @@ export function CartView({
   }, [coupon, couponQuery]);
 
   useEffect(() => {
-    if (!cartKey || !cartVersion) {
-      setQuote(null);
-      return;
-    }
+    if (!cartKey || !cartVersion) return;
     let active = true;
     const controller = new AbortController();
     void (async () => {
@@ -209,6 +209,7 @@ export function CartView({
       <div className="container-page py-28">
         {shippingError ? <ApiNotice message={shippingError} /> : null}
         <EmptyState
+          as="h1"
           title="سلتك فاضية"
           description="ابدأ باختيار منتج من الكتالوج أو ارفع تصميمك من صفحة الطباعة حسب الطلب."
           href="/products"
@@ -345,14 +346,14 @@ export function CartView({
             <div className="flex justify-between gap-4">
               <span className="text-muted">المجموع الفرعي</span>
               <span className="font-semibold tabular">
-                {formatPrice(quote?.subtotal ?? cart.subtotal, cart.currency)}
+                {formatPrice(activeQuote?.subtotal ?? cart.subtotal, cart.currency)}
               </span>
             </div>
-            {quote?.discount ? (
+            {activeQuote?.discount ? (
               <div className="flex justify-between gap-4">
-                <span className="text-muted">الخصم {quote.coupon ? `(${quote.coupon})` : ""}</span>
+                <span className="text-muted">الخصم {activeQuote.coupon ? `(${activeQuote.coupon})` : ""}</span>
                 <span className="font-semibold text-pink-deep tabular">
-                  -{formatPrice(quote.discount, cart.currency)}
+                  -{formatPrice(activeQuote.discount, cart.currency)}
                 </span>
               </div>
             ) : null}
@@ -361,29 +362,29 @@ export function CartView({
               <span className="font-semibold">
                 {quoteLoading
                   ? "جارٍ الحساب…"
-                  : quote?.shipping === null || !quote
+                  : activeQuote?.shipping === null || !activeQuote
                     ? "اختر المحافظة"
-                    : quote.zone?.free
+                    : activeQuote.zone?.free
                       ? "مجاني"
-                      : formatPrice(quote.shipping, cart.currency)}
+                      : formatPrice(activeQuote.shipping, cart.currency)}
               </span>
             </div>
-            {quote?.zone?.etaAr ? (
-              <p className="text-xs text-muted">موعد التوصيل: {quote.zone.etaAr}</p>
+            {activeQuote?.zone?.etaAr ? (
+              <p className="text-xs text-muted">موعد التوصيل: {activeQuote.zone.etaAr}</p>
             ) : null}
           </div>
 
           <div className="flex justify-between text-lg font-extrabold font-display mb-5">
             <span>الإجمالي</span>
             <span className="tabular">
-              {quote ? formatPrice(quote.total, cart.currency) : quoteError ? "—" : formatPrice(cart.subtotal, cart.currency)}
+              {activeQuote ? formatPrice(activeQuote.total, cart.currency) : quoteError ? "—" : formatPrice(cart.subtotal, cart.currency)}
             </span>
           </div>
 
           {shipping?.freeFrom ? (
             <p className="text-xs text-muted mb-5">
               الشحن مجاني من {formatPrice(shipping.freeFrom, currency)}
-              {quote?.zone?.free ? " — الطلب مؤهل الآن" : ""}
+              {activeQuote?.zone?.free ? " — الطلب مؤهل الآن" : ""}
             </p>
           ) : null}
 
@@ -580,7 +581,7 @@ export function CartView({
 
             <button
               type="submit"
-              disabled={submitting || !governorate || !quote || Boolean(quoteError)}
+              disabled={submitting || !governorate || !activeQuote || Boolean(quoteError)}
               className="btn btn-violet btn-block"
             >
               {submitting ? (

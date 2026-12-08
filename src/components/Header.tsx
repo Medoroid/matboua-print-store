@@ -14,6 +14,7 @@ export function Header({ brand, categories }: { brand: Brand | null; categories:
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const freeFrom = brand?.freeShippingFrom || 1500;
@@ -28,6 +29,13 @@ export function Header({ brand, categories }: { brand: Brand | null; categories:
     { href: "/gallery", label: "أعمالنا" },
     { href: "/custom-print", label: "صمّم منتجك" },
   ];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -61,9 +69,11 @@ export function Header({ brand, categories }: { brand: Brand | null; categories:
 
   return (
     <header className="site-header">
-      <p className="announce">
-        طباعة حسب الطلب — شحن لكل المحافظات — <b>شحن مجاني من {formatPrice(freeFrom, brand?.currencyLabel || SITE.currencyLabel)}</b>
-      </p>
+      {!scrolled ? (
+        <p className="announce">
+          طباعة حسب الطلب — شحن لكل المحافظات — <b>شحن مجاني من {formatPrice(freeFrom, brand?.currencyLabel || SITE.currencyLabel)}</b>
+        </p>
+      ) : null}
       <div className="container-page header-in">
         <Link href="/" className="flex items-center gap-3 shrink-0" aria-label={`${displayName} — الرئيسية`}>
           <span className="logo-badge">
