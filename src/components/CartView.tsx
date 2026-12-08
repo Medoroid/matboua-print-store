@@ -215,7 +215,6 @@ export function CartView({
           description="ابدأ باختيار منتج من الكتالوج أو ارفع تصميمك من صفحة الطباعة حسب الطلب."
           href="/products"
           label="تصفح المنتجات"
-          as="h1"
         />
       </div>
     );

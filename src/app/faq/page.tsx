@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "إزاي أطلب منتج مطبوع بتصميمي؟",
-    a: "اختار المنتج من <Link href=\"/products\" className=\"underline font-bold text-ink\">/products</Link> أو <Link href=\"/custom-print\" className=\"underline font-bold text-ink\">/custom-print</Link>، ارفع ملفك أو اكتب فكرتك، أكّد المقاس والكمية، ثم أضف للسلة.",
+    a: "اختار المنتج من صفحة المنتجات أو صفحة «صمّم منتجك»، ارفع ملفك أو اكتب فكرتك، أكّد المقاس والكمية، ثم أضف للسلة.",
   },
   {
     q: "إيه أحسن مقاس/دقة للملف؟",
@@ -21,7 +21,7 @@ const FAQ = [
   },
   {
     q: "بتوصلوا لكل المحافظات؟",
-    a: "لـ22 محافظة؛ القائمة والأسعار في <Link href=\"/shipping\" className=\"underline font-bold text-ink\">صفحة الشحن</Link>.",
+    a: "لـ22 محافظة؛ القائمة والأسعار في صفحة الشحن.",
   },
   {
     q: "الشحن بكام؟",
@@ -53,7 +53,7 @@ const FAQ = [
   },
   {
     q: "أتابع طلبي إزاي؟",
-    a: "من <Link href=\"/orders/track\" className=\"underline font-bold text-ink\">/orders/track</Link> برقم الطلب ورقم الموبايل.",
+    a: "من صفحة تتبّع الطلب برقم الطلب ورقم الموبايل.",
   },
   {
     q: "بتقبلوا دفع إلكتروني؟",
