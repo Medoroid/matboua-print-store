@@ -59,6 +59,7 @@ export function CartView({
   const { cart, loading, error: cartError, updateQty, remove, reset, refresh, expire, notice } = useCart();
   const [governorate, setGovernorate] = useState(shipping?.governorates[0]?.code || "");
   const [coupon, setCoupon] = useState("");
+  const [couponQuery, setCouponQuery] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -73,20 +74,36 @@ export function CartView({
   const cartKey = cart?.id;
   const cartVersion = cart?.items.map((item) => `${item.id}:${item.qty}`).join("|") || "";
 
+  // Wait for a pause in typing before asking the server for a new quote, so a
+  // coupon typed character by character does not fire a request per keystroke.
+  useEffect(() => {
+    const next = coupon.trim();
+    if (next === couponQuery) return;
+    const timer = window.setTimeout(() => setCouponQuery(next), 500);
+    return () => window.clearTimeout(timer);
+  }, [coupon, couponQuery]);
+
   useEffect(() => {
     if (!cartKey || !cartVersion) {
       setQuote(null);
       return;
     }
     let active = true;
+    const controller = new AbortController();
     void (async () => {
       setQuoteLoading(true);
       setQuoteError(null);
       try {
-        const result = await getQuote(cartKey, governorate || undefined, coupon.trim() || undefined);
+        const result = await getQuote(
+          cartKey,
+          governorate || undefined,
+          couponQuery || undefined,
+          { signal: controller.signal },
+        );
         if (active) setQuote(result);
       } catch (cause) {
         if (!active) return;
+        if (cause instanceof Error && cause.name === "AbortError") return;
         setQuote(null);
         // The server cart is gone (ephemeral store or an expired cart). Drop the
         // stale client copy before showing anything else: a total and an active
@@ -103,8 +120,9 @@ export function CartView({
     })();
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [cartKey, cartVersion, governorate, coupon, expire]);
+  }, [cartKey, cartVersion, governorate, couponQuery, expire]);
 
   const updateField = (key: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -489,7 +507,10 @@ export function CartView({
                 dir="ltr"
                 placeholder="GALAXY10"
                 value={coupon}
-                onChange={(event) => setCoupon(event.target.value)}
+                onChange={(event) => {
+                  setCoupon(event.target.value);
+                  setQuoteError(null);
+                }}
               />
             </div>
 

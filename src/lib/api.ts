@@ -340,14 +340,14 @@ export async function deleteCartItem(id: string, itemId: string) {
   return data.cart;
 }
 
-export async function getQuote(cartId: string, governorate?: string, coupon?: string) {
+export async function getQuote(cartId: string, governorate?: string, coupon?: string, init: RequestInit = {}) {
   const params = new URLSearchParams();
   if (governorate) params.set("governorate", governorate);
   if (coupon) params.set("coupon", coupon);
   const search = params.toString();
   const data = await request<{ quote: Quote }>(
     `/api/carts/${encodeURIComponent(cartId)}/quote${search ? `?${search}` : ""}`,
-    {},
+    init,
     true,
   );
   return data.quote;
