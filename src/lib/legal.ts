@@ -13,7 +13,9 @@ export function contactChannels(brand: Brand | null): ContactChannel[] {
 
   const whatsappRaw = brand.whatsapp?.trim();
   if (whatsappRaw) {
-    const digits = whatsappRaw.replace(/\D/g, "");
+    let digits = whatsappRaw.replace(/\D/g, "");
+    // wa.me needs an international number; local Egyptian numbers start with 0.
+    if (digits.startsWith("0") && digits.length === 11) digits = `20${digits.slice(1)}`;
     const href = /^https?:\/\//i.test(whatsappRaw)
       ? whatsappRaw
       : digits

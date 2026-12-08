@@ -10,10 +10,12 @@ export async function LegalShell({
   title,
   sections,
   updated = LEGAL_UPDATED,
+  draft = true,
 }: {
   title: string;
   sections: LegalSection[];
   updated?: string;
+  draft?: boolean;
 }) {
   const brand = await getBrand().catch(() => null);
   const items = sections.map((section) => ({ id: section.id, title: section.title }));
@@ -32,6 +34,12 @@ export async function LegalShell({
         <article className="min-w-0">
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-ink mb-3">{title}</h1>
           <p className="text-sm text-muted mb-8">آخر تحديث: {updated}</p>
+
+          {draft ? (
+            <p className="draft-banner" role="note">
+              <strong>سياسة مؤقتة</strong>{" \u2014 "}ستُحدَّث قبل الإطلاق التجاري.
+            </p>
+          ) : null}
 
           <details className="legal-mobile-toc lg:hidden">
             <summary>فهرس الصفحة</summary>

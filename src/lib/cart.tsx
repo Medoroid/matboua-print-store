@@ -44,30 +44,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const existing = localStorage.getItem(CART_KEY);
-      let next: Cart;
-      if (existing) {
-        try {
-          next = await getCart(existing);
-        } catch (cause) {
-          localStorage.removeItem(CART_KEY);
-          next = await createCart();
-          if (cause instanceof ApiError && cause.status === 404) {
-            setNotice("السلة السابقة انتهت قبل إتمام الطلب، فبدأنا سلة جديدة. أضف المنتجات تاني.");
-          }
-        }
-      } else {
-        next = await createCart();
+      if (!existing) {
+        // No server cart is created just for visiting the store. The first
+        // add-to-cart creates it; an existing cart is restored from storage.
+        setCart(null);
+        return null;
       }
-      localStorage.setItem(CART_KEY, next.id);
-      setCart(next);
-      return next;
-    } catch (cause) {
-      const message = errorMessage(cause);
-      setError(message);
-      return null;
+      try {
+        const next = await getCart(existing);
+        setCart(next);
+        return next;
+      } catch (cause) {
+        localStorage.removeItem(CART_KEY);
+        setCart(null);
+        if (cause instanceof ApiError && cause.status === 404) {
+          setNotice("السلة السابقة انتهت قبل إتمام الطلب. أضف المنتجات تاني.");
+        } else {
+          setError(errorMessage(cause));
+        }
+        return null;
+      }
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const openCart = useCallback(async () => {
+    const next = await createCart();
+    localStorage.setItem(CART_KEY, next.id);
+    setCart(next);
+    return next;
   }, []);
 
   useEffect(() => {
@@ -76,7 +82,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     void bootstrap();
   }, [bootstrap]);
 
-  const ensureCart = useCallback(async () => cart || (await bootstrap()), [cart, bootstrap]);
+  const ensureCart = useCallback(async () => cart || (await openCart()), [cart, openCart]);
 
   const add = useCallback(
     async (productSlug: string, qty: number, selection: CartSelection) => {
@@ -93,15 +99,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         // the shopper with "السلة مش موجودة".
         if (!(cause instanceof ApiError) || cause.status !== 404) throw cause;
         localStorage.removeItem(CART_KEY);
-        const fresh = await createCart();
-        localStorage.setItem(CART_KEY, fresh.id);
+        const fresh = await openCart();
         const next = await addCartItem(fresh.id, { productSlug, qty, selection });
         setCart(next);
         setError(null);
         setNotice(null);
       }
     },
-    [ensureCart, error],
+    [ensureCart, openCart, error],
   );
 
   const updateQty = useCallback(
@@ -140,17 +145,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const expire = useCallback(async () => {
     // Server no longer has this cart: drop the client copy before any total or
-    // confirm button can be shown for it.
+    // confirm button can be shown for it. The next add creates a fresh cart.
     localStorage.removeItem(CART_KEY);
     setCart(null);
-    setNotice("السلة السابقة انتهت قبل إتمام الطلب، فبدأنا سلة جديدة. أضف المنتجات تاني.");
-    try {
-      const next = await createCart();
-      localStorage.setItem(CART_KEY, next.id);
-      setCart(next);
-    } catch (cause) {
-      setError(errorMessage(cause));
-    }
+    setNotice("السلة السابقة انتهت قبل إتمام الطلب. أضف المنتجات تاني.");
   }, []);
 
   const refresh = useCallback(async () => {
@@ -158,16 +156,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [bootstrap]);
 
   const reset = useCallback(async () => {
+    // After a successful checkout, forget the finished cart instead of creating
+    // an empty one; the next add will create a new cart when it is needed.
     localStorage.removeItem(CART_KEY);
     setCart(null);
     setNotice(null);
-    try {
-      const next = await createCart();
-      localStorage.setItem(CART_KEY, next.id);
-      setCart(next);
-    } catch (cause) {
-      setError(errorMessage(cause));
-    }
   }, []);
 
   const count = cart?.items.reduce((sum, item) => sum + (item.available ? item.qty : 0), 0) || 0;

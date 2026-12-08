@@ -80,7 +80,7 @@ export default async function ContactPage() {
             <span>{brand?.address || "عنوان الورشة قيد التحديث."}</span>
           </p>
 
-          <p className="text-sm text-muted">وقت الرد المتوقع: خلال يوم عمل.</p>
+          <p className="text-sm text-muted">وقت الرد المتوقع: في أقرب وقت ممكن.</p>
         </section>
 
         <section className="mt-8 border border-line bg-paper-2 p-6 sm:p-8">

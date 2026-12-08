@@ -1,9 +1,10 @@
 ﻿"use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
 import type { Brand, Product } from "@/lib/api";
-import { errorMessage, formatPrice } from "@/lib/api";
+import { assetUrl, errorMessage, formatPrice } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { useToast } from "./Toast";
 import { ProductVisual } from "./Visuals";
@@ -43,12 +44,22 @@ export function ProductCard({ product, brand }: { product: Product; brand?: Bran
     <article className="card group">
       <Link href={`/product/${product.slug}`} className="block">
         <div className="card-media">
-          <ProductVisual
-            mark={product.visual?.mark}
-            accent={product.visual?.accent}
-            brand={brand}
-            label={product.nameEn}
-          />
+          {product.image ? (
+            <Image
+              src={assetUrl(product.image)}
+              alt={product.nameAr}
+              fill
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.045]"
+            />
+          ) : (
+            <ProductVisual
+              mark={product.visual?.mark}
+              accent={product.visual?.accent}
+              brand={brand}
+              label={product.nameEn}
+            />
+          )}
           {product.badge ? <span className="badge gold">{product.badge}</span> : null}
           {!product.inStock ? <span className="badge pink">غير متاح حاليًا</span> : null}
         </div>

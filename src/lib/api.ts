@@ -127,6 +127,7 @@ export type Product = {
   nameEn: string;
   summaryAr: string;
   descriptionAr: string;
+  image?: string | null;
   fulfillment: "pod" | "stock";
   madeToOrder: boolean;
   basePrice: number;

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -13,7 +14,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import type { Brand, CartSelection, Product, Upload } from "@/lib/api";
-import { errorMessage, formatPrice } from "@/lib/api";
+import { assetUrl, errorMessage, formatPrice } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { ArtworkUpload } from "./ArtworkUpload";
 import { ProductCard } from "./ProductCard";
@@ -124,7 +125,18 @@ export function ProductView({
       <div className="grid lg:grid-cols-2 gap-12">
         <div className="order-2 lg:order-1">
           <div className="relative aspect-[4/5] bg-paper-2 overflow-hidden">
-            <ProductVisual mark={product.visual.mark} accent={product.visual.accent} brand={brand} label={product.nameEn} />
+            {product.image ? (
+              <Image
+                src={assetUrl(product.image)}
+                alt={product.nameAr}
+                fill
+                priority
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            ) : (
+              <ProductVisual mark={product.visual.mark} accent={product.visual.accent} brand={brand} label={product.nameEn} />
+            )}
             {product.badge ? <span className="badge">{product.badge}</span> : null}
           </div>
           <p className="text-xs text-muted mt-3">

@@ -15,7 +15,7 @@ export function ContactCard({ brand }: { brand: Brand | null }) {
       <h2 id="legal-help-title" className="font-display text-2xl text-ink">
         محتاج مساعدة؟
       </h2>
-      <p className="text-sm text-muted mt-1">فريقنا بيرد خلال يوم عمل.</p>
+      <p className="text-sm text-muted mt-1">فريقنا هيرد عليك في أقرب وقت.</p>
       {channels.length ? (
         <div className="flex flex-wrap gap-3 mt-4">
           {channels.map((channel) => {

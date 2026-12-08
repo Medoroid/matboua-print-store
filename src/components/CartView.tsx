@@ -130,7 +130,7 @@ export function CartView({
 
   if (loading) {
     return (
-      <div className="container-page py-28 text-center text-muted" role="status" aria-live="polite">
+      <div className="py-16 text-center text-muted" role="status" aria-live="polite">
         <Loader2 size={26} className="mx-auto mb-4 animate-spin text-violet" />
         بنحمّل السلة من الـ API…
       </div>
@@ -139,14 +139,14 @@ export function CartView({
 
   if (order) {
     return (
-      <div className="container-page py-24">
+      <div className="py-6">
         <div className="empty-state bg-paper-2 border-line">
           <span className="stamp text-pink-deep border-pink-deep mb-6">
             <Check size={14} /> تم استلام الطلب
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl text-ink mb-4">
+          <h2 className="font-display text-3xl sm:text-5xl text-ink mb-4">
             شكرًا {order.customer.name}
-          </h1>
+          </h2>
           <p className="text-muted leading-relaxed mb-6 max-w-lg mx-auto">
             رقم طلبك <strong className="text-ink tabular" dir="ltr">{order.number}</strong> وصل للورشة.
             هنتواصل معاك على {order.customer.phone} للتأكيد.
@@ -169,11 +169,13 @@ export function CartView({
 
   if (!cart) {
     return (
-      <div className="container-page py-28">
+      <div className="py-10">
         <div className="empty-state">
-          <h1 className="font-display text-2xl font-extrabold text-ink mb-3">تعذّر تحميل السلة</h1>
+          <h2 className="font-display text-2xl font-extrabold text-ink mb-3">
+            {notice ? "انتهت السلة السابقة" : "تعذّر تحميل السلة"}
+          </h2>
           <p className="text-muted mb-6 max-w-md mx-auto">
-            {cartError || "خدمة المتجر مش متاحة دلوقتي. جرّب تاني بعد لحظات."}
+            {notice || cartError || "خدمة المتجر مش متاحة دلوقتي. جرّب تاني بعد لحظات."}
           </p>
           <button type="button" onClick={() => void refresh()} className="btn-primary inline-flex">
             إعادة المحاولة
@@ -186,11 +188,11 @@ export function CartView({
   if (cart.items.length === 0) {
     if (notice) {
       return (
-        <div className="container-page py-24">
+        <div className="py-8">
           <div className="empty-state">
-            <h1 className="font-display text-2xl font-extrabold text-ink mb-3">
+            <h2 className="font-display text-2xl font-extrabold text-ink mb-3">
               انتهت السلة السابقة
-            </h1>
+            </h2>
             <p className="text-muted mb-6 max-w-lg mx-auto">{notice}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <button type="button" onClick={() => void refresh()} className="btn btn-gold">
@@ -206,10 +208,9 @@ export function CartView({
       );
     }
     return (
-      <div className="container-page py-28">
+      <div className="py-10">
         {shippingError ? <ApiNotice message={shippingError} /> : null}
         <EmptyState
-          as="h1"
           title="سلتك فاضية"
           description="ابدأ باختيار منتج من الكتالوج أو ارفع تصميمك من صفحة الطباعة حسب الطلب."
           href="/products"
@@ -256,10 +257,7 @@ export function CartView({
   const notices = [notice, cartError, shippingError, quoteError].filter(Boolean);
 
   return (
-    <div className="container-page py-14">
-      <p className="eyebrow mb-4">إتمام الطلب</p>
-      <h1 className="font-display text-4xl sm:text-5xl text-ink mb-10">سلتك</h1>
-
+    <div>
       {notices.length ? <ApiNotice message={notices.join("، ")} /> : null}
 
       <div className="grid lg:grid-cols-3 gap-10 lg:gap-12">

@@ -114,14 +114,18 @@ async function request<T>(path: string, init: RequestInitWithToken = {}): Promis
 
 export function adminToken() {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  // The token used to live in localStorage. Retire any old copy so it cannot
+  // outlive the tab, then use a tab-scoped session token.
+  window.localStorage.removeItem(TOKEN_KEY);
+  return window.sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function saveAdminToken(token: string) {
-  window.localStorage.setItem(TOKEN_KEY, token);
+  window.sessionStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearAdminToken() {
+  window.sessionStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(TOKEN_KEY);
 }
 
