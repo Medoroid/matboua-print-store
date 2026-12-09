@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { Brand, CartSelection, Product, Upload } from "@/lib/api";
 import { assetUrl, errorMessage, formatPrice } from "@/lib/api";
-import { mockupKindFor } from "@/lib/product-media";
+import { mockupKindFor, productImageSources } from "@/lib/product-media";
 import { useCart } from "@/lib/cart";
 import { ArtworkUpload } from "./ArtworkUpload";
 import { ProductMediaImage } from "./ProductMediaImage";
@@ -50,6 +50,7 @@ export function ProductView({
 
   const mockupKind = mockupKindFor(product.slug, product.category.slug);
   const showDesign = Boolean(mockupKind) && media === "design";
+  const hasRealPhoto = productImageSources(product).length > 0;
 
   const unitPrice =
     product.basePrice +
@@ -167,11 +168,13 @@ export function ProductView({
             </div>
           ) : null}
 
-          <p className="text-xs text-muted mt-3">
-            {showDesign
-              ? "المعاينة تقريبية: الإطار المتقطع هو حدود الطباعة الآمنة. بنراجع الملف وأبعاده قبل التنفيذ."
-              : "الصورة توضيحية للمنتج — المعاينة النهائية بتتأكد قبل الطباعة."}
-          </p>
+          {showDesign || !hasRealPhoto ? (
+            <p className="text-xs text-muted mt-3">
+              {showDesign
+                ? "المعاينة تقريبية: الإطار المتقطع هو حدود الطباعة الآمنة. بنراجع الملف وأبعاده قبل التنفيذ."
+                : "الصورة توضيحية للمنتج — المعاينة النهائية بتتأكد قبل الطباعة."}
+            </p>
+          ) : null}
         </div>
 
         <div className="order-1 lg:order-2">
