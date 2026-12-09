@@ -20,7 +20,7 @@ import { useCart } from "@/lib/cart";
 import { ArtworkUpload } from "./ArtworkUpload";
 import { ProductMediaImage } from "./ProductMediaImage";
 import { ProductMockupViewer } from "./ProductMockupViewer";
-import { ProductCard } from "./ProductCard";
+import { ProductGrid } from "./ProductGrid";
 import { useToast } from "./Toast";
 
 type AddState = "idle" | "adding" | "added" | "error";
@@ -388,11 +388,7 @@ export function ProductView({
       {related.length > 0 ? (
         <section className="mt-24">
           <h2 className="font-display text-3xl text-ink mb-10">منتجات ممكن تعجبك</h2>
-          <div className="prod-grid">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} brand={brand} />
-            ))}
-          </div>
+          <ProductGrid products={related} brand={brand} className="prod-grid" />
         </section>
       ) : null}
 

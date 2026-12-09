@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductGrid } from "@/components/ProductGrid";
 import { CategoryVisual } from "@/components/Visuals";
 import { ApiNotice, EmptyState } from "@/components/States";
 import { RetryButton } from "@/components/RetryButton";
@@ -98,11 +98,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         </div>
 
         {products.length ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-            {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} brand={brand} priority={index < 2} />
-            ))}
-          </div>
+          <ProductGrid products={products} brand={brand} priorityCount={2} />
         ) : (
           <EmptyState title="لا توجد منتجات في هذا القسم" description=" جرّب قسم تاني أو شوف كل المنتجات." href="/products" label="كل المنتجات" />
         )}

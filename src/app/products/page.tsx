@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductGrid } from "@/components/ProductGrid";
 import { ApiNotice, EmptyState } from "@/components/States";
 import { RetryButton } from "@/components/RetryButton";
 import { errorMessage, getBrand, getCategories, getProducts } from "@/lib/api";
@@ -61,11 +61,7 @@ export default async function ProductsPage({
       ) : null}
 
       {products.length ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-          {products.map((product, index) => (
-            <ProductCard key={product.id} product={product} brand={brand} priority={index < 2} />
-          ))}
-        </div>
+        <ProductGrid products={products} brand={brand} priorityCount={2} />
       ) : productResult.status === "rejected" ? (
         <div className="empty-state">
           <h2 className="font-display text-2xl font-extrabold text-ink mb-2">تعذّر تحميل المنتجات</h2>
