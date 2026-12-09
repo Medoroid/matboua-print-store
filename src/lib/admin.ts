@@ -80,7 +80,14 @@ export type AdminPrintJob = {
   updatedAt: string;
 };
 
-export type AdminProduct = Product & { active: boolean; sort?: number };
+export type AdminProduct = Product & {
+  active: boolean;
+  sort?: number;
+  brandId?: string | null;
+  archivedAt?: string | null;
+  archiveReason?: string | null;
+  mockups?: ProductMockup[];
+};
 
 export type AdminCategory = {
   id: string;
@@ -144,6 +151,7 @@ export type ProductInput = {
   leadDays: number;
   stock?: number | null;
   featured?: boolean;
+  brandId?: string | null;
   options: {
     printMode: "upload" | "text" | "either" | "none";
     textMax: number;
@@ -345,6 +353,24 @@ export async function deleteAdminProduct(token: string, id: string) {
   );
 }
 
+/** Archives a product (hidden + archivedAt) without deleting order history. */
+export async function archiveAdminProduct(token: string, id: string, reason?: string) {
+  const data = await request<{ product: AdminProduct }>(
+    `/api/admin/products/${encodeURIComponent(id)}/archive`,
+    { token, method: "PATCH", body: JSON.stringify(reason ? { reason } : {}) },
+  );
+  return normalizeAdminProduct(data.product);
+}
+
+/** Restores an archived product to the storefront. */
+export async function restoreAdminProduct(token: string, id: string) {
+  const data = await request<{ product: AdminProduct }>(
+    `/api/admin/products/${encodeURIComponent(id)}/restore`,
+    { token, method: "PATCH", body: "{}" },
+  );
+  return normalizeAdminProduct(data.product);
+}
+
 export async function uploadAdminProductImage(token: string, id: string, file: File) {
   const form = new FormData();
   form.append("file", file);
@@ -419,7 +445,9 @@ export type MockupInput = {
   angle: string;
   imageUrl: string;
   maskSvg?: string | null;
-  position: { x: number; y: number; scale: number; rotation: number };
+  /** Free-form JSON object; the contract keeps it as-is (x, y, width, height, rotate…). */
+  position: Record<string, number>;
+  sort?: number;
 };
 
 export async function adminProductMockups(token: string, productId: string): Promise<ProductMockup[]> {
@@ -466,7 +494,172 @@ export async function uploadAdminMockupImage(token: string, productId: string, f
   );
 }
 
-/* ----------------------------- Settings ----------------------------- */
+/* ------------------------------ Coupons ----------------------------- */
+
+export type AdminCoupon = {
+  code: string;
+  type: "percent" | "fixed";
+  value: number;
+  minSubtotal: number;
+  active: boolean;
+};
+
+export type CouponInput = {
+  code?: string;
+  type: "percent" | "fixed";
+  value: number;
+  minSubtotal: number;
+  active: boolean;
+};
+
+export async function adminCoupons(token: string) {
+  const data = await request<{ coupons: AdminCoupon[] }>("/api/admin/coupons", { token });
+  return data.coupons;
+}
+
+export async function createAdminCoupon(token: string, body: CouponInput & { code: string }) {
+  const data = await request<{ coupon: AdminCoupon }>("/api/admin/coupons", {
+    token,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return data.coupon;
+}
+
+export async function patchAdminCoupon(token: string, code: string, body: Omit<CouponInput, "code">) {
+  const data = await request<{ coupon: AdminCoupon }>(`/api/admin/coupons/${encodeURIComponent(code)}`, {
+    token,
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+  return data.coupon;
+}
+
+export async function deleteAdminCoupon(token: string, code: string) {
+  return request<{ deleted: boolean; code: string }>(`/api/admin/coupons/${encodeURIComponent(code)}`, {
+    token,
+    method: "DELETE",
+  });
+}
+
+/* ------------------------------ Shipping ---------------------------- */
+
+export type AdminShippingZone = {
+  code: string;
+  nameAr: string;
+  fee: number;
+  etaAr: string;
+  active: boolean;
+  overridden: boolean;
+  /** Shipped default, shown when the admin resets the row. */
+  defaultFee: number;
+  defaultEtaAr: string;
+};
+
+export type AdminShipping = {
+  freeShippingFrom: number;
+  zones: AdminShippingZone[];
+  driverNote?: string;
+};
+
+type ShippingPayload = {
+  freeShippingFrom: number;
+  governorates: { code: string; nameAr: string; fee: number; etaAr: string; active?: boolean; overridden?: boolean }[];
+  overrides: { governorate: string; fee: number; etaAr: string; active: boolean }[];
+  defaults: { code: string; nameAr: string; fee: number; etaAr: string }[];
+};
+
+export async function adminShipping(token: string): Promise<AdminShipping> {
+  const data = await request<ShippingPayload>("/api/admin/shipping", { token });
+  const overrides = new Map(data.overrides.map((row) => [row.governorate, row]));
+  const zones = (data.defaults?.length ? data.defaults : data.governorates).map((zone) => {
+    const row = overrides.get(zone.code);
+    return {
+      code: zone.code,
+      nameAr: zone.nameAr,
+      fee: row ? row.fee : zone.fee,
+      etaAr: row?.etaAr || zone.etaAr,
+      active: row ? row.active : true,
+      overridden: Boolean(row),
+      defaultFee: zone.fee,
+      defaultEtaAr: zone.etaAr,
+    };
+  });
+  return { freeShippingFrom: data.freeShippingFrom, zones };
+}
+
+export async function patchShippingThreshold(token: string, freeShippingFrom: number) {
+  return request<{ freeShippingFrom: number }>("/api/admin/shipping", {
+    token,
+    method: "PATCH",
+    body: JSON.stringify({ freeShippingFrom }),
+  });
+}
+
+export async function patchShippingZone(
+  token: string,
+  code: string,
+  body: { fee?: number; etaAr?: string; active?: boolean },
+) {
+  const data = await request<{ rate: { governorate: string; fee: number; etaAr: string; active: boolean } }>(
+    `/api/admin/shipping/${encodeURIComponent(code)}`,
+    { token, method: "PATCH", body: JSON.stringify(body) },
+  );
+  return data.rate;
+}
+
+export async function resetShippingZone(token: string, code: string) {
+  return request<{ ok?: boolean }>(`/api/admin/shipping/${encodeURIComponent(code)}`, {
+    token,
+    method: "DELETE",
+  });
+}
+
+/* --------------------------- Media library -------------------------- */
+
+export type AdminMediaItem = {
+  name: string;
+  url: string;
+  mime: string;
+  bytes: number;
+  createdAt: string;
+  referenced: boolean;
+};
+
+export type AdminMedia = { driver: string; items: AdminMediaItem[] };
+
+export async function adminMedia(token: string, limit = 50) {
+  return request<AdminMedia>(`/api/admin/media?limit=${limit}`, { token });
+}
+
+export async function deleteAdminMedia(token: string, name: string) {
+  return request<{ deleted: boolean; name: string; url: string }>(
+    `/api/admin/media/${encodeURIComponent(name)}`,
+    { token, method: "DELETE" },
+  );
+}
+
+/* --------------------------- Store brands --------------------------- */
+
+export type AdminStoreBrand = {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameEn: string;
+  logo: string | null;
+  blurbAr: string;
+  sort: number;
+  active: boolean;
+  productCount: number;
+};
+
+export async function adminStoreBrands(token: string) {
+  const data = await request<{ brands: AdminStoreBrand[] }>("/api/admin/brands", { token });
+  return data.brands;
+}
+
+/* ------------------------------ Settings ----------------------------- */
+
 
 export async function adminSettings(token: string) {
   const data = await request<{ settings: AdminSettings }>("/api/admin/settings", { token });
