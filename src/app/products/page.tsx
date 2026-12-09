@@ -62,7 +62,9 @@ export default async function ProductsPage({
 
       {products.length ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-          {products.map((product) => <ProductCard key={product.id} product={product} brand={brand} />)}
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product} brand={brand} priority={index < 2} />
+          ))}
         </div>
       ) : productResult.status === "rejected" ? (
         <div className="empty-state">

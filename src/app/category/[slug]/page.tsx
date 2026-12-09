@@ -99,7 +99,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
         {products.length ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10">
-            {products.map((product) => <ProductCard key={product.id} product={product} brand={brand} />)}
+            {products.map((product, index) => (
+              <ProductCard key={product.id} product={product} brand={brand} priority={index < 2} />
+            ))}
           </div>
         ) : (
           <EmptyState title="لا توجد منتجات في هذا القسم" description=" جرّب قسم تاني أو شوف كل المنتجات." href="/products" label="كل المنتجات" />

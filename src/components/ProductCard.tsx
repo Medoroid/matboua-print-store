@@ -18,7 +18,16 @@ function needsChoice(product: Product) {
   return options.printMode !== "none";
 }
 
-export function ProductCard({ product, brand }: { product: Product; brand?: Brand | null }) {
+export function ProductCard({
+  product,
+  brand,
+  priority = false,
+}: {
+  product: Product;
+  brand?: Brand | null;
+  /** Set on the first card of a grid so the likely LCP image is not lazy-loaded. */
+  priority?: boolean;
+}) {
   const { add } = useCart();
   const { show } = useToast();
   const [state, setState] = useState<AddState>("idle");
@@ -47,6 +56,7 @@ export function ProductCard({ product, brand }: { product: Product; brand?: Bran
             product={product}
             brand={brand}
             sizes="(min-width: 1024px) 25vw, 50vw"
+            priority={priority}
             className="transition-transform duration-700 group-hover:scale-[1.045]"
           />
           {product.badge ? <span className="badge gold">{product.badge}</span> : null}

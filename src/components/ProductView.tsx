@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   ArrowLeft,
   Check,
+  Clock,
   Loader2,
   Minus,
   Plus,
@@ -23,6 +24,14 @@ import { ProductCard } from "./ProductCard";
 import { useToast } from "./Toast";
 
 type AddState = "idle" | "adding" | "added" | "error";
+
+/** Arabic needs a different noun form for 1, 2, 3–10 and 11+. */
+function leadTimeLabel(days: number) {
+  if (days === 1) return "يوم عمل واحد";
+  if (days === 2) return "يومَي عمل";
+  if (days <= 10) return `${days} أيام عمل`;
+  return `${days} يوم عمل`;
+}
 
 export function ProductView({
   product,
@@ -342,6 +351,10 @@ export function ProductView({
                 </>
               ) : state === "error" ? (
                 <>تعذّرت الإضافة — جرّب تاني</>
+              ) : !product.inStock ? (
+                <>
+                  <AlertTriangle size={18} /> غير متاح حاليًا
+                </>
               ) : (
                 <>
                   <ShoppingBag size={18} /> أضف للسلة
@@ -351,9 +364,20 @@ export function ProductView({
           </div>
 
           <div className="space-y-3 text-[13.5px] text-muted border-t border-line pt-6">
-            <p className="flex items-center gap-3">
-              <Truck size={17} className="text-violet shrink-0" /> المدة والشحن بتتحدد حسب المحافظة عند إتمام الطلب.
-            </p>
+            {!product.inStock ? (
+              <p className="flex items-center gap-3 text-pink-deep font-semibold" role="status">
+                <AlertTriangle size={17} className="shrink-0" /> المنتج غير متاح للطلب حاليًا. تقدر تسيب بياناتك في صفحة التواصل ونبلّغك عند توفره.
+              </p>
+            ) : null}
+            {product.leadDays > 0 ? (
+              <p className="flex items-center gap-3">
+                <Clock size={17} className="text-violet shrink-0" /> التجهيز بياخد {leadTimeLabel(product.leadDays)} قبل الشحن، والشحن يتحدد حسب المحافظة عند إتمام الطلب.
+              </p>
+            ) : (
+              <p className="flex items-center gap-3">
+                <Truck size={17} className="text-violet shrink-0" /> الشحن يتحدد حسب المحافظة عند إتمام الطلب.
+              </p>
+            )}
             <p className="flex items-center gap-3">
               <ShieldCheck size={17} className="text-violet shrink-0" /> معاينة قبل الطباعة.
             </p>
@@ -393,7 +417,13 @@ export function ProductView({
           aria-busy={state === "adding"}
           className="btn btn-violet flex-1"
         >
-          {state === "adding" ? "بنضيف…" : state === "added" ? "تمت الإضافة ✓" : "أضف للسلة"}
+          {state === "adding"
+            ? "بنضيف…"
+            : state === "added"
+              ? "تمت الإضافة ✓"
+              : !product.inStock
+                ? "غير متاح حاليًا"
+                : "أضف للسلة"}
         </button>
       </div>
     </div>

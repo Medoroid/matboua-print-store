@@ -44,6 +44,7 @@ export function contactChannels(brand: Brand | null): ContactChannel[] {
 }
 
 export const HELP_LINKS = [
+  { href: "/orders/track", label: "تتبع طلبك" },
   { href: "/privacy", label: "سياسة الخصوصية" },
   { href: "/terms", label: "الشروط والأحكام" },
   { href: "/shipping", label: "الشحن والتوصيل" },
