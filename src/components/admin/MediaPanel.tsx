@@ -34,7 +34,6 @@ function readableDate(value: string) {
 export function MediaPanel() {
   const { token, revision, expire } = useAdmin();
   const [data, setData] = useState<AdminMedia | null>(null);
-  const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -45,7 +44,6 @@ export function MediaPanel() {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    setLoading(true);
     void (async () => {
       try {
         const next = await adminMedia(token, 50);
@@ -60,8 +58,6 @@ export function MediaPanel() {
         }
         if (!cancelled && isEndpointMissing(cause)) setPending(true);
         else if (!cancelled) setError(errorMessage(cause));
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     })();
     return () => {
@@ -113,6 +109,7 @@ export function MediaPanel() {
   }
 
   const driver = data ? DRIVERS[data.driver] || data.driver : "";
+  const loading = data === null && !error;
   const totalBytes = (data?.items || []).reduce((sum, item) => sum + item.bytes, 0);
 
   return (
