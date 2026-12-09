@@ -137,6 +137,7 @@ export function ProductView({
                 productName={product.nameAr}
                 artworkUrl={artwork ? assetUrl(artwork.url) : null}
                 text={text}
+                mockups={product.mockups}
               />
             ) : (
               <ProductMediaImage

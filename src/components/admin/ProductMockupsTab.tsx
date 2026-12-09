@@ -10,7 +10,7 @@ import {
   isSessionError,
   type AdminProduct,
 } from "@/lib/admin";
-import { DEFAULT_MOCKUP_POSITION, type ProductMockup } from "@/lib/mockups";
+import { DEFAULT_MOCKUP_POSITION, type ProductMockup, type ProductMockupPosition } from "@/lib/mockups";
 import { Field, PendingApiCard, SelectInput, StatusNote, TextArea, TextInput } from "./ui";
 
 const ANGLES = [
@@ -20,6 +20,21 @@ const ANGLES = [
   { value: "detail", label: "تفاصيل" },
   { value: "lifestyle", label: "استخدام" },
 ];
+
+/**
+ * The admin contract stores `position` as a free-form JSON object, documented as
+ * {x, y, width, height, rotate}. The editor controls are x/y/scale/rotation, so
+ * map scale onto width+height and rotation onto rotate on the way out.
+ */
+function contractPosition(position: ProductMockupPosition) {
+  return {
+    x: position.x,
+    y: position.y,
+    width: position.scale,
+    height: position.scale,
+    rotate: position.rotation,
+  };
+}
 
 export function ProductMockupsTab({
   token,
@@ -101,7 +116,7 @@ export function ProductMockupsTab({
         angle,
         imageUrl: imageUrl.trim(),
         maskSvg: maskSvg.trim() || null,
-        position,
+        position: contractPosition(position),
       });
       setMockups(await adminProductMockups(token, product!.id));
       setImageUrl("");

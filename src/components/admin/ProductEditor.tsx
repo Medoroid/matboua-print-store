@@ -38,6 +38,7 @@ type Draft = {
   leadDays: string;
   stock: string;
   featured: boolean;
+  brandId: string;
   options: {
     printMode: "upload" | "text" | "either" | "none";
     textMax: string;
@@ -121,6 +122,7 @@ function draftFromProduct(
       leadDays: "3",
       stock: "",
       featured: false,
+      brandId: "",
       options: {
         printMode: "either",
         textMax: "30",
@@ -157,6 +159,7 @@ function draftFromProduct(
     leadDays: String(product.leadDays),
     stock: product.stock === null ? "" : String(product.stock),
     featured: product.featured,
+    brandId: product.brandId || "",
     options: {
       printMode: product.options.printMode,
       textMax: String(product.options.textMax),
@@ -259,6 +262,7 @@ function buildPayload(draft: Draft, gallery: string[]): ProductInput {
     leadDays: Number(draft.leadDays),
     stock: draft.fulfillment === "pod" ? null : Number(draft.stock),
     featured: draft.featured,
+    brandId: draft.brandId || null,
     options: {
       printMode: draft.options.printMode,
       textMax: Number(draft.options.textMax),
@@ -278,12 +282,14 @@ export function ProductEditor({
   open,
   product,
   categories,
+  brands,
   onClose,
   onSaved,
 }: {
   open: boolean;
   product: AdminProduct | null;
   categories: { value: string; label: string }[];
+  brands: { value: string; label: string }[];
   onClose: () => void;
   onSaved: (product: AdminProduct, isNew: boolean) => void;
 }) {
@@ -452,6 +458,16 @@ export function ProductEditor({
                     value={draft.categorySlug}
                     onChange={(categorySlug) => patch({ categorySlug })}
                     options={categories}
+                  />
+                )}
+              </Field>
+              <Field label="البراند" hint="اختياري — يربط المنتج بصفحة براند المتجر.">
+                {(id) => (
+                  <SelectInput
+                    id={id}
+                    value={draft.brandId}
+                    onChange={(brandId) => patch({ brandId })}
+                    options={[{ value: "", label: "بدون براند" }, ...brands]}
                   />
                 )}
               </Field>

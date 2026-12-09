@@ -112,7 +112,11 @@ export function normalizeMockup(raw: unknown, index = 0): ProductMockup | null {
     position: {
       x: clamp(toNumber(rawPosition.x, DEFAULT_MOCKUP_POSITION.x), 0, 1),
       y: clamp(toNumber(rawPosition.y, DEFAULT_MOCKUP_POSITION.y), 0, 1),
-      scale: clamp(toNumber(rawPosition.scale ?? rawPosition.zoom, DEFAULT_MOCKUP_POSITION.scale), 0.05, 4),
+      scale: clamp(
+        toNumber(rawPosition.scale ?? rawPosition.zoom ?? rawPosition.width ?? rawPosition.height, DEFAULT_MOCKUP_POSITION.scale),
+        0.05,
+        4,
+      ),
       rotation: toNumber(rawPosition.rotation ?? rawPosition.rotate, DEFAULT_MOCKUP_POSITION.rotation),
     },
   };

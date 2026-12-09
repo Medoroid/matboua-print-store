@@ -758,6 +758,33 @@ img {
 /* ---------------- product media + mockup preview ---------------- */
 .mockup-stage { overflow: hidden; background: var(--paper-2); }
 .mockup-stage img { -webkit-user-drag: none; user-select: none; }
+.mockup-angles {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.mockup-angles button {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  color: var(--ink);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  line-height: 1;
+  min-height: 32px;
+  cursor: pointer;
+}
+.mockup-angles button[aria-pressed="true"] {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #fff;
+}
 .mockup-print-area {
   position: absolute;
   display: grid;

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArchiveRestore,
   Copy,
   Eye,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
 } from "lucide-react";
@@ -14,11 +16,14 @@ import { ApiError, assetUrl, errorMessage } from "@/lib/api";
 import {
   adminCategories,
   adminProducts,
+  adminStoreBrands,
+  archiveAdminProduct,
   createAdminProduct,
   deleteAdminProduct,
   isEndpointMissing,
   isSessionError,
   patchAdminProduct,
+  restoreAdminProduct,
   type AdminCategory,
   type AdminProduct,
   type ProductInput,
@@ -47,6 +52,7 @@ export function ProductsPanel() {
   const { token, revision, expire } = useAdmin();
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [brands, setBrands] = useState<{ value: string; label: string }[]>([]);
   const [categoriesPending, setCategoriesPending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +125,25 @@ export function ProductsPanel() {
     };
   }, [token, revision, expire]);
 
+  // Store brands feed the product editor's brandId select (contract field).
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const next = await adminStoreBrands(token);
+        if (!cancelled) {
+          setBrands(next.map((brand) => ({ value: brand.id, label: brand.nameAr })));
+        }
+      } catch (cause) {
+        if (isSessionError(cause)) expire();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, revision, expire]);
+
   const categoryOptions = useMemo(() => {
     if (categories.length) {
       return categories.map((item) => ({ value: item.slug, label: `${item.nameAr}${item.active ? "" : " (مخفي)"}` }));
@@ -136,6 +161,7 @@ export function ProductsPanel() {
       if (statusFilter === "active" && !product.active) return false;
       if (statusFilter === "hidden" && product.active) return false;
       if (statusFilter === "soldout" && product.inStock) return false;
+      if (statusFilter === "archived" && !product.archivedAt) return false;
       if (onlyFeatured && !product.featured) return false;
       if (!needle) return true;
       return (
@@ -201,6 +227,32 @@ export function ProductsPanel() {
       const updated = await patchAdminProduct(token, product.id, { active: !product.active });
       setProducts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
       setNotice(updated.active ? `تم تفعيل ${updated.nameAr}` : `تم إخفاء ${updated.nameAr}`);
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
+  async function archiveProduct(product: AdminProduct) {
+    if (!token) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await archiveAdminProduct(token, product.id);
+      setProducts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setNotice(`تم أرشفة ${updated.nameAr} مع الحفاظ على سجل الطلبات`);
+    } catch (cause) {
+      fail(cause);
+    }
+  }
+
+  async function restoreProduct(product: AdminProduct) {
+    if (!token) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await restoreAdminProduct(token, product.id);
+      setProducts((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setNotice(`تم إرجاع ${updated.nameAr} للمتجر`);
     } catch (cause) {
       fail(cause);
     }
@@ -364,6 +416,7 @@ export function ProductsPanel() {
               { value: "active", label: "ظاهر" },
               { value: "hidden", label: "مخفي" },
               { value: "soldout", label: "نفد المخزون" },
+              { value: "archived", label: "مؤرشف" },
             ]}
           />
         </div>
@@ -425,6 +478,7 @@ export function ProductsPanel() {
                             {product.slug}
                           </span>
                           {product.featured ? <span className="admin-mini-flag">مميز</span> : null}
+                          {product.archivedAt ? <span className="admin-mini-flag">مؤرشف</span> : null}
                         </div>
                       </div>
                     </td>
@@ -482,6 +536,27 @@ export function ProductsPanel() {
                         >
                           {product.active ? <Eye size={16} className="opacity-40" /> : <Eye size={16} />}
                         </button>
+                        {product.archivedAt ? (
+                          <button
+                            type="button"
+                            onClick={() => void restoreProduct(product)}
+                            className="admin-icon-action"
+                            aria-label={`إرجاع ${product.nameAr}`}
+                            title="إرجاع للمتجر"
+                          >
+                            <RotateCcw size={16} />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void archiveProduct(product)}
+                            className="admin-icon-action"
+                            aria-label={`أرشفة ${product.nameAr}`}
+                            title="أرشفة"
+                          >
+                            <ArchiveRestore size={16} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(product)}
@@ -554,6 +629,7 @@ export function ProductsPanel() {
           open={editorOpen}
           product={editing}
           categories={categoryOptions}
+          brands={brands}
           onClose={() => {
             setEditorOpen(false);
             setEditing(null);
@@ -600,6 +676,7 @@ function toInput(product: AdminProduct): ProductInput {
     leadDays: product.leadDays,
     stock: product.stock,
     featured: product.featured,
+    brandId: product.brandId ?? null,
     options: {
       printMode: product.options.printMode,
       textMax: product.options.textMax,
