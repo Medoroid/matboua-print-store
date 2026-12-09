@@ -1,3 +1,5 @@
+import { readMockups, type ProductMockup } from "./mockups";
+
 const rawBase = process.env.NEXT_PUBLIC_API_URL || "https://galaxy-store-api.vercel.app";
 
 export const API_BASE = rawBase.replace(/\/$/, "");
@@ -141,6 +143,8 @@ export type Product = {
   options: ProductOptions;
   specs: Record<string, string>;
   visual: { mark: string; accent: string };
+  /** Real product mockups. Empty until the admin adds templates for the product. */
+  mockups: ProductMockup[];
 };
 
 export type GalleryWork = {
@@ -250,6 +254,11 @@ export type ProductQuery = {
   featured?: boolean;
 };
 
+/** Keeps the public product shape stable while attaching the mockup list. */
+function withMockups(product: Product): Product {
+  return { ...product, mockups: readMockups(product) };
+}
+
 /* --------------------------- Server reads -------------------------- */
 
 function productSearch(query: ProductQuery = {}) {
@@ -274,22 +283,24 @@ export async function getCategories() {
 }
 
 export async function getProducts(query: ProductQuery = {}) {
-  return request<{ products: Product[]; page: number; pageSize: number; total: number }>(
+  const data = await request<{ products: Product[]; page: number; pageSize: number; total: number }>(
     `/api/products${productSearch(query)}`,
   );
+  return { ...data, products: data.products.map(withMockups) };
 }
 
 export async function getProduct(slug: string) {
   const data = await request<{ product: Product }>(`/api/products/${encodeURIComponent(slug)}`);
-  return data.product;
+  return withMockups(data.product);
 }
 
 export async function searchProducts(q: string, pageSize = 6) {
-  return request<{ products: Product[]; total: number }>(
+  const data = await request<{ products: Product[]; total: number }>(
     `/api/products${productSearch({ q, pageSize })}`,
     {},
     true,
   );
+  return { ...data, products: data.products.map(withMockups) };
 }
 
 export async function getGallery() {
