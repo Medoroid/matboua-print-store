@@ -529,7 +529,7 @@ function OrderDrawer({
             <h4 className="font-bold text-ink mb-2">المنتجات</h4>
             <div className="border border-line bg-white divide-y divide-line">
               {order.items.map((item, index) => {
-                const artwork = item.snapshot.artworkPath;
+                const artwork = item.snapshot?.artworkPath;
                 return (
                   <div key={`${item.nameAr}-${index}`} className="p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -539,10 +539,10 @@ function OrderDrawer({
                         </p>
                         <p className="text-xs text-muted mt-1">
                           {[
-                            item.snapshot.size?.labelAr,
-                            item.snapshot.color?.labelAr,
-                            item.snapshot.text,
-                            item.snapshot.lineNote,
+                            item.snapshot?.size?.labelAr,
+                            item.snapshot?.color?.labelAr,
+                            item.snapshot?.text,
+                            item.snapshot?.lineNote,
                           ]
                             .filter(Boolean)
                             .join(" · ") || "من غير خيارات"}

@@ -168,6 +168,21 @@ export function CartView({
   }
 
   if (!cart) {
+    // No stored cart is the normal state for a first visit. Only show an error
+    // when the server actually failed or a previous cart expired.
+    if (!notice && !cartError) {
+      return (
+        <div className="py-10">
+          {shippingError ? <ApiNotice message={shippingError} /> : null}
+          <EmptyState
+            title="سلتك فاضية"
+            description="ابدأ باختيار منتج من الكتالوج أو ارفع تصميمك من صفحة الطباعة حسب الطلب."
+            href="/products"
+            label="تصفح المنتجات"
+          />
+        </div>
+      );
+    }
     return (
       <div className="py-10">
         <div className="empty-state">
@@ -177,9 +192,14 @@ export function CartView({
           <p className="text-muted mb-6 max-w-md mx-auto">
             {notice || cartError || "خدمة المتجر مش متاحة دلوقتي. جرّب تاني بعد لحظات."}
           </p>
-          <button type="button" onClick={() => void refresh()} className="btn-primary inline-flex">
-            إعادة المحاولة
-          </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => void refresh()} className="btn-primary inline-flex">
+              إعادة المحاولة
+            </button>
+            <Link href="/products" className="btn btn-outline">
+              تصفح المنتجات
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -223,6 +243,7 @@ export function CartView({
   const payments = (brand?.payments || [{ code: "cod", labelAr: "الدفع عند الاستلام" }]).filter(
     (payment) => payment.code !== "instapay" || brand?.instapay?.ready,
   );
+  const unavailableCount = cart.items.filter((item) => !item.available).length;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -262,7 +283,9 @@ export function CartView({
 
       <div className="grid lg:grid-cols-3 gap-10 lg:gap-12">
         <div className="lg:col-span-2 space-y-6">
-          {cart.items.map((item) => (
+          {cart.items.map((item) => {
+            const snapshot = item.snapshot;
+            return (
             <article key={item.id} className="flex gap-5 pb-6 border-b border-line">
               <div className="relative w-24 sm:w-32 aspect-[4/5] bg-paper-2 shrink-0 overflow-hidden">
                 <ProductVisual mark={item.visual?.mark} accent={item.visual?.accent} brand={brand} />
@@ -277,17 +300,17 @@ export function CartView({
                       {item.nameAr}
                     </Link>
                     <div className="text-sm text-muted mt-1 space-y-0.5">
-                      {item.snapshot.size ? <p>{item.snapshot.size.labelAr}</p> : null}
-                      {item.snapshot.color ? <p>{item.snapshot.color.labelAr}</p> : null}
-                      {item.snapshot.extras.length ? (
-                        <p>{item.snapshot.extras.map((extra) => extra.labelAr).join("، ")}</p>
+                      {snapshot?.size ? <p>{snapshot.size.labelAr}</p> : null}
+                      {snapshot?.color ? <p>{snapshot.color.labelAr}</p> : null}
+                      {snapshot?.extras?.length ? (
+                        <p>{snapshot.extras.map((extra) => extra.labelAr).join("، ")}</p>
                       ) : null}
-                      {item.snapshot.text ? <p>الطباعة: {item.snapshot.text}</p> : null}
-                      {item.snapshot.font ? <p>الخط: {item.snapshot.font.labelAr}</p> : null}
-                      {item.snapshot.lineNote ? <p>ملاحظة: {item.snapshot.lineNote}</p> : null}
-                      {item.snapshot.artworkPath ? (
+                      {snapshot?.text ? <p>الطباعة: {snapshot.text}</p> : null}
+                      {snapshot?.font ? <p>الخط: {snapshot.font.labelAr}</p> : null}
+                      {snapshot?.lineNote ? <p>ملاحظة: {snapshot.lineNote}</p> : null}
+                      {snapshot?.artworkPath ? (
                         <a
-                          href={assetUrl(item.snapshot.artworkPath)}
+                          href={assetUrl(snapshot.artworkPath)}
                           target="_blank"
                           rel="noreferrer"
                           className="text-pink-deep underline underline-offset-2"
@@ -330,12 +353,13 @@ export function CartView({
                     </button>
                   </div>
                   <span className="font-bold text-ink tabular">
-                    {formatPrice(item.lineTotal, cart.currency)}
+                    {item.available ? formatPrice(item.lineTotal, cart.currency) : "—"}
                   </span>
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
 
         <aside className="bg-paper-2 border border-line p-6 sm:p-8 h-fit lg:sticky lg:top-28">
@@ -577,9 +601,18 @@ export function CartView({
               </div>
             ) : null}
 
+            {unavailableCount > 0 ? (
+              <div className="api-notice" role="status">
+                <AlertTriangle size={18} className="shrink-0" />
+                <span>
+                  فيه {unavailableCount === 1 ? "منتج" : `${unavailableCount} منتجات`} غير متاح حاليًا. احذفه من السلة عشان تكمل الطلب.
+                </span>
+              </div>
+            ) : null}
+
             <button
               type="submit"
-              disabled={submitting || !governorate || !activeQuote || Boolean(quoteError)}
+              disabled={submitting || !governorate || !activeQuote || Boolean(quoteError) || unavailableCount > 0}
               className="btn btn-violet btn-block"
             >
               {submitting ? (

@@ -62,8 +62,8 @@ export function OrderDetails({ order, brand }: { order: Order; brand: Brand | nu
               <div>
                 <p className="font-bold text-ink">{item.nameAr}</p>
                 <p className="text-sm text-muted mt-1">الكمية: {item.qty} · {item.fulfillment === "pod" ? "طباعة حسب الطلب" : "جاهز"}</p>
-                {item.snapshot.size ? <p className="text-xs text-muted mt-1">{item.snapshot.size.labelAr}</p> : null}
-                {item.snapshot.text ? <p className="text-xs text-muted mt-1">الطباعة: {item.snapshot.text}</p> : null}
+                {item.snapshot?.size ? <p className="text-xs text-muted mt-1">{item.snapshot.size.labelAr}</p> : null}
+                {item.snapshot?.text ? <p className="text-xs text-muted mt-1">الطباعة: {item.snapshot.text}</p> : null}
               </div>
               <p className="font-bold text-ink">{formatPrice(item.lineTotal, order.currency)}</p>
             </div>

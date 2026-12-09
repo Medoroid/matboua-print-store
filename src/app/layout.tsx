@@ -20,7 +20,7 @@ const amiri = Amiri({
 const tajawal = Tajawal({
   variable: "--font-tajawal",
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "700", "800"],
+  weight: ["400", "500", "700"],
   display: "swap",
 });
 
@@ -28,6 +28,8 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   display: "swap",
+  // Decorative Latin only (brand subtitle); keep it off the critical path.
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {

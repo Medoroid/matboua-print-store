@@ -50,7 +50,7 @@ export function ProductCard({
 
   return (
     <article className="card group">
-      <Link href={`/product/${product.slug}`} className="block">
+      <Link href={`/product/${product.slug}`} className="block" prefetch={false}>
         <div className="card-media">
           <ProductMediaImage
             product={product}

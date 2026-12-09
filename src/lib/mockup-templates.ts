@@ -50,6 +50,29 @@ export type SafeAreaStyle = {
 };
 
 /**
+ * Full print area (before the safe inset), used to draw the outer boundary so
+ * the safe margin is visible instead of only implied by the inner dashed box.
+ */
+export function printAreaStyle(template: MockupTemplate): SafeAreaStyle {
+  const { printArea } = template;
+  if (printArea.shape === "circle") {
+    return {
+      left: `${(printArea.cx - printArea.r) * 100}%`,
+      top: `${(printArea.cy - printArea.r * WIDTH_PER_HEIGHT) * 100}%`,
+      width: `${2 * printArea.r * 100}%`,
+      height: `${2 * printArea.r * WIDTH_PER_HEIGHT * 100}%`,
+      borderRadius: "50%",
+    };
+  }
+  return {
+    left: `${printArea.x * 100}%`,
+    top: `${printArea.y * 100}%`,
+    width: `${printArea.w * 100}%`,
+    height: `${printArea.h * 100}%`,
+  };
+}
+
+/**
  * Position of the safe print area, relative to the mockup image.
  * `safeMargin` is a fraction of the image width, so the vertical inset is
  * converted through the 4:5 ratio to keep the physical margin even.

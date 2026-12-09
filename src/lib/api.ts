@@ -170,6 +170,17 @@ export type CartSelection = {
   lineNote?: string;
 };
 
+export type CartItemSnapshot = {
+  size?: OptionCode | null;
+  color?: OptionCode | null;
+  extras?: OptionCode[];
+  text?: string | null;
+  font?: OptionCode | null;
+  artworkId?: string | null;
+  artworkPath?: string | null;
+  lineNote?: string | null;
+};
+
 export type CartItem = {
   id: string;
   productSlug: string;
@@ -179,16 +190,11 @@ export type CartItem = {
   unitPrice: number;
   lineTotal: number;
   leadDays: number;
-  snapshot: {
-    size: OptionCode | null;
-    color: OptionCode | null;
-    extras: OptionCode[];
-    text: string | null;
-    font: OptionCode | null;
-    artworkId: string | null;
-    artworkPath: string | null;
-    lineNote: string | null;
-  };
+  /**
+   * The API omits the snapshot for a line whose product went out of stock, so
+   * every read must tolerate a missing snapshot instead of crashing the cart.
+   */
+  snapshot?: CartItemSnapshot | null;
   available: boolean;
   reason?: string;
   visual: { mark: string; accent: string };
