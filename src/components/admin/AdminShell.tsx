@@ -40,9 +40,9 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/products", label: "المنتجات", icon: Package },
   { href: "/admin/categories", label: "الأقسام", icon: FolderTree },
   { href: "/admin/brands", label: "الهوية والبراند", icon: Palette },
-  { href: "/admin/coupons", label: "الكوبونات", icon: TicketPercent, pending: true },
-  { href: "/admin/shipping", label: "الشحن", icon: Truck, pending: true },
-  { href: "/admin/media", label: "مكتبة الوسائط", icon: Images, pending: true },
+  { href: "/admin/coupons", label: "الكوبونات", icon: TicketPercent },
+  { href: "/admin/shipping", label: "الشحن", icon: Truck },
+  { href: "/admin/media", label: "مكتبة الوسائط", icon: Images },
   { href: "/admin/settings", label: "الإعدادات", icon: Settings },
 ];
 
